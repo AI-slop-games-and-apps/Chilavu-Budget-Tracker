@@ -1,0 +1,6 @@
+{
+  "name": "ClearSpend",
+  "description": "Personal expense tracker with daily, weekly, and monthly budget limits, interactive spending charts, category filtering, numeric keypad entry, and adaptive Material 3 theming.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
