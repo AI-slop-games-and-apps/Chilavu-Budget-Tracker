@@ -166,7 +166,7 @@ ColumnLayout {
                 }
                 Label {
                     text: "limit " + BudgetController.formatMoney(BudgetController.monthlyLimit, true)
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     font.family: "monospace"
                     color: ThemeManager.textSecondaryColor
                 }
@@ -198,7 +198,7 @@ ColumnLayout {
                 }
                 Label {
                     text: "daily limit " + BudgetController.formatMoney(BudgetController.dailyLimit, true)
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     font.family: "monospace"
                     color: ThemeManager.textSecondaryColor
                 }
@@ -239,7 +239,7 @@ ColumnLayout {
                     text: BudgetController.monthShowWeeksOnly
                           ? ("above " + BudgetController.formatMoney(BudgetController.weeklyLimit, true))
                           : ("above " + BudgetController.formatMoney(BudgetController.dailyLimit, true))
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     font.family: "monospace"
                     color: ThemeManager.textSecondaryColor
                 }
@@ -281,7 +281,7 @@ ColumnLayout {
                     text: BudgetController.monthShowWeeksOnly
                           ? BudgetController.monthHighestWeekLabel
                           : BudgetController.monthHighestDayLabel
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     color: ThemeManager.textSecondaryColor
                 }
             }
@@ -388,7 +388,7 @@ ColumnLayout {
                                 Label {
                                     Layout.fillWidth: true
                                     text: modelData.weekdayShort + ", " + modelData.shortDate + (isToday ? " · Today" : "")
-                                    font.pixelSize: 13.5
+                                    font.pixelSize: 14
                                     font.weight: (isToday || modelData.count > 0) ? Font.Medium : Font.Normal
                                     color: isToday ? ThemeManager.accentColor
                                            : (modelData.count > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
@@ -399,7 +399,7 @@ ColumnLayout {
                                     Layout.preferredWidth: 70
                                     horizontalAlignment: Text.AlignRight
                                     text: modelData.count > 0 ? String(modelData.count) : "—"
-                                    font.pixelSize: 12.5
+                                    font.pixelSize: 13
                                     font.family: "monospace"
                                     color: ThemeManager.textMutedColor
                                 }
@@ -408,7 +408,7 @@ ColumnLayout {
                                     Layout.preferredWidth: 116
                                     horizontalAlignment: Text.AlignRight
                                     text: modelData.total > 0 ? BudgetController.formatMoney(modelData.total) : "—"
-                                    font.pixelSize: 13.5
+                                    font.pixelSize: 14
                                     font.weight: modelData.total > 0 ? Font.DemiBold : Font.Normal
                                     font.family: "monospace"
                                     color: modelData.overLimit ? ThemeManager.dangerColor
@@ -445,14 +445,14 @@ ColumnLayout {
                                     Label {
                                         Layout.fillWidth: true
                                         text: modelData.name + " · " + modelData.categoryLabel
-                                        font.pixelSize: 12.5
+                                        font.pixelSize: 13
                                         color: ThemeManager.textSecondaryColor
                                         elide: Text.ElideRight
                                     }
 
                                     Label {
                                         text: BudgetController.formatMoney(modelData.amount)
-                                        font.pixelSize: 12.5
+                                        font.pixelSize: 13
                                         font.weight: Font.DemiBold
                                         font.family: "monospace"
                                         color: ThemeManager.textPrimaryColor
@@ -519,7 +519,7 @@ ColumnLayout {
 
                                     Label {
                                         text: modelData.label + " · " + modelData.rangeLabel
-                                        font.pixelSize: 13.5
+                                        font.pixelSize: 14
                                         font.weight: Font.DemiBold
                                         color: ThemeManager.textPrimaryColor
                                         elide: Text.ElideRight
@@ -528,7 +528,7 @@ ColumnLayout {
 
                                     Label {
                                         text: modelData.percentOfLimit + "% of weekly limit" + (modelData.overLimit ? " · Over limit" : "")
-                                        font.pixelSize: 11.5
+                                        font.pixelSize: 12
                                         color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textMutedColor
                                     }
                                 }
@@ -537,7 +537,7 @@ ColumnLayout {
                                     Layout.preferredWidth: 70
                                     horizontalAlignment: Text.AlignRight
                                     text: modelData.count > 0 ? String(modelData.count) : "—"
-                                    font.pixelSize: 12.5
+                                    font.pixelSize: 13
                                     font.family: "monospace"
                                     color: ThemeManager.textMutedColor
                                 }
@@ -582,13 +582,13 @@ ColumnLayout {
                                     Label {
                                         Layout.fillWidth: true
                                         text: modelData.weekdayShort + ", " + modelData.shortDate + " · " + modelData.count + " entries"
-                                        font.pixelSize: 12.5
+                                        font.pixelSize: 13
                                         color: ThemeManager.textSecondaryColor
                                     }
 
                                     Label {
                                         text: BudgetController.formatMoney(modelData.total)
-                                        font.pixelSize: 12.5
+                                        font.pixelSize: 13
                                         font.weight: Font.DemiBold
                                         font.family: "monospace"
                                         color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textPrimaryColor

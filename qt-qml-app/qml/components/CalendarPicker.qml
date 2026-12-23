@@ -51,7 +51,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 text: BudgetController.formatMonthTitle(root.viewYear, root.viewMonth)
                 color: ThemeManager.textPrimaryColor
-                font.pixelSize: 13.5
+                font.pixelSize: 14
                 font.weight: Font.Bold
             }
 
@@ -102,7 +102,7 @@ Rectangle {
                                ? ThemeManager.accentColor
                                : (hovered ? ThemeManager.surfaceMutedColor : "transparent")
                         border.color: (!isSelected && isToday) ? ThemeManager.accentColor : "transparent"
-                        border.width: (!isSelected && isToday) ? 1.5 : 0
+                        border.width: (!isSelected && isToday) ? 2 : 0
                     }
 
                     contentItem: Label {

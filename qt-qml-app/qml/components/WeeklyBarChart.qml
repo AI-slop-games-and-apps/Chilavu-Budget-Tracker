@@ -85,7 +85,7 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: ThemeManager.textSecondaryColor
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     text: BudgetController.weeklyRangeLabel + " · " +
                           BudgetController.formatMoney(BudgetController.weeklyChartTotal) + " of " +
                           BudgetController.formatMoney(root.weeklyLimit) + " weekly limit" +
@@ -127,13 +127,13 @@ Rectangle {
             RowLayout {
                 spacing: 6
                 Rectangle { width: 10; height: 10; radius: 2; color: ThemeManager.accentColor }
-                Label { text: "Within limit"; font.pixelSize: 11.5; color: ThemeManager.textMutedColor }
+                Label { text: "Within limit"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
             }
 
             RowLayout {
                 spacing: 6
                 Rectangle { width: 10; height: 10; radius: 2; color: ThemeManager.dangerColor }
-                Label { text: "Over daily limit"; font.pixelSize: 11.5; color: ThemeManager.textMutedColor }
+                Label { text: "Over daily limit"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
             }
 
             RowLayout {
@@ -141,13 +141,13 @@ Rectangle {
                 Rectangle { width: 14; height: 2; color: ThemeManager.warningColor }
                 Label {
                     text: "Daily limit (" + BudgetController.formatMoney(root.dailyLimit) + ")"
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     color: ThemeManager.textMutedColor
                 }
             }
 
             Label {
-                font.pixelSize: 11.5
+                font.pixelSize: 12
                 font.weight: root.activeDayObj ? Font.DemiBold : Font.Normal
                 color: root.activeDayObj
                        ? (root.activeDayObj.overLimit ? ThemeManager.dangerColor : ThemeManager.textPrimaryColor)

@@ -233,7 +233,7 @@ Dialog {
 
                     Label {
                         text: "Display Currency"
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         font.weight: Font.DemiBold
                         color: ThemeManager.textSecondaryColor
                     }
@@ -282,7 +282,7 @@ Dialog {
 
                 Label {
                     text: "Local Data (" + BudgetController.totalExpenseCount + " entries stored on device)"
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     font.weight: Font.DemiBold
                     color: ThemeManager.textSecondaryColor
                 }
@@ -425,7 +425,7 @@ Dialog {
                             radius: 10
                             color: sysAccentBtn.isSel ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
                             border.color: sysAccentBtn.isSel ? ThemeManager.accentColor : ThemeManager.borderColor
-                            border.width: sysAccentBtn.isSel ? 1.5 : 1
+                            border.width: sysAccentBtn.isSel ? 2 : 1
                         }
 
                         contentItem: Item {
@@ -474,7 +474,7 @@ Dialog {
                                     radius: 10
                                     color: isSel ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
                                     border.color: isSel ? ThemeManager.accentColor : ThemeManager.borderColor
-                                    border.width: isSel ? 1.5 : 1
+                                    border.width: isSel ? 2 : 1
                                 }
 
                                 contentItem: Item {
@@ -494,7 +494,7 @@ Dialog {
                                         Label {
                                             Layout.fillWidth: true
                                             text: modelData.label
-                                            font.pixelSize: 12.5
+                                            font.pixelSize: 13
                                             font.weight: Font.DemiBold
                                             color: ThemeManager.textPrimaryColor
                                             elide: Text.ElideRight
@@ -549,7 +549,14 @@ Dialog {
                         spacing: 6
 
                         Repeater {
-                            model: ["auto"].concat(ThemeManager.availableStyles)
+                            model: {
+                                var list = ["auto"]
+                                var styles = ThemeManager.availableStyles
+                                for (var i = 0; i < styles.length; ++i) {
+                                    list.push(styles[i])
+                                }
+                                return list
+                            }
 
                             delegate: AbstractButton {
                                 required property string modelData
@@ -641,7 +648,7 @@ Dialog {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     color: ThemeManager.textMutedColor
                     text: "Privacy: All expenses and spending limits are stored locally on your device. No accounts, telemetry, or cloud uploads."
                 }

@@ -87,7 +87,7 @@ Dialog {
                 Label {
                     text: "Date"
                     color: ThemeManager.textSecondaryColor
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     font.weight: Font.DemiBold
                 }
 
@@ -101,7 +101,7 @@ Dialog {
                         radius: 10
                         color: ThemeManager.surfaceSubtleColor
                         border.color: root.showCalendar ? ThemeManager.accentColor : ThemeManager.borderStrongColor
-                        border.width: root.showCalendar ? 1.5 : 1
+                        border.width: root.showCalendar ? 2 : 1
                     }
 
                     contentItem: Item {
@@ -123,7 +123,7 @@ Dialog {
                                 text: BudgetController.formatDateLabel(root.selectedDate) +
                                       (root.selectedDate === BudgetController.todayDateKey ? " · Today" : "")
                                 color: ThemeManager.textPrimaryColor
-                                font.pixelSize: 13.5
+                                font.pixelSize: 14
                                 font.weight: Font.Medium
                                 elide: Text.ElideRight
                             }
@@ -199,7 +199,7 @@ Dialog {
                     Label {
                         text: "Expense Name"
                         color: ThemeManager.textSecondaryColor
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         font.weight: Font.DemiBold
                     }
 
@@ -221,7 +221,7 @@ Dialog {
                             radius: 10
                             color: ThemeManager.surfaceSubtleColor
                             border.color: nameField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
-                            border.width: nameField.activeFocus ? 1.5 : 1
+                            border.width: nameField.activeFocus ? 2 : 1
                         }
                     }
 
@@ -311,7 +311,7 @@ Dialog {
 
                         Label {
                             text: "Amount"
-                            font.pixelSize: 12.5
+                            font.pixelSize: 13
                             font.weight: Font.DemiBold
                             color: ThemeManager.textMutedColor
                         }
@@ -343,7 +343,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 text: root.errorText
                 color: ThemeManager.dangerColor
-                font.pixelSize: 12.5
+                font.pixelSize: 13
                 font.weight: Font.Medium
             }
 

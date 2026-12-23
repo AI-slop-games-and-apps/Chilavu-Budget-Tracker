@@ -99,7 +99,7 @@ ColumnLayout {
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         color: overviewCard.isOverMonthly ? ThemeManager.dangerColor : ThemeManager.textSecondaryColor
                         text: overviewCard.isOverMonthly
                               ? (BudgetController.formatMoney(Math.abs(BudgetController.monthlyRemaining)) +
@@ -119,7 +119,7 @@ ColumnLayout {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { text: "This Week"; font.pixelSize: 11.5; color: ThemeManager.textMutedColor }
+                        Label { text: "This Week"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
                         Label {
                             text: BudgetController.formatMoney(BudgetController.currentWeekTotal)
                             font.pixelSize: 14
@@ -138,7 +138,7 @@ ColumnLayout {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { text: "Daily Average"; font.pixelSize: 11.5; color: ThemeManager.textMutedColor }
+                        Label { text: "Daily Average"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
                         Label {
                             text: BudgetController.formatMoney(BudgetController.currentMonthDailyAverage)
                             font.pixelSize: 14
@@ -157,7 +157,7 @@ ColumnLayout {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { text: "Entries"; font.pixelSize: 11.5; color: ThemeManager.textMutedColor }
+                        Label { text: "Entries"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
                         Label {
                             text: String(BudgetController.currentMonthCount)
                             font.pixelSize: 14
@@ -226,17 +226,17 @@ ColumnLayout {
                                 spacing: 6
 
                                 Rectangle { width: 8; height: 8; radius: 4; color: dotCol }
-                                Label { text: modelData.label; font.pixelSize: 12.5; color: ThemeManager.textSecondaryColor }
+                                Label { text: modelData.label; font.pixelSize: 13; color: ThemeManager.textSecondaryColor }
                                 Label {
                                     text: BudgetController.formatMoney(modelData.amount)
-                                    font.pixelSize: 12.5
+                                    font.pixelSize: 13
                                     font.weight: Font.DemiBold
                                     font.family: "monospace"
                                     color: ThemeManager.textPrimaryColor
                                 }
                                 Label {
                                     text: "(" + modelData.share + "%)"
-                                    font.pixelSize: 11.5
+                                    font.pixelSize: 12
                                     font.family: "monospace"
                                     color: ThemeManager.textMutedColor
                                 }
@@ -309,7 +309,7 @@ ColumnLayout {
                     Label {
                         text: "Today · " + BudgetController.todayDisplayDate
                         color: ThemeManager.textSecondaryColor
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         font.weight: Font.Medium
                     }
 
@@ -326,7 +326,7 @@ ColumnLayout {
                         }
 
                         Label {
-                            font.pixelSize: 12.5
+                            font.pixelSize: 13
                             color: todayCard.todayRemaining < 0
                                    ? ThemeManager.dangerColor
                                    : ThemeManager.textMutedColor
@@ -362,9 +362,9 @@ ColumnLayout {
                     anchors.rightMargin: 12
                     spacing: 8
 
-                    Label { Layout.fillWidth: true; text: "Expense"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 72; text: "Category"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; text: "Amount"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.fillWidth: true; text: "Expense"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 72; text: "Category"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; text: "Amount"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
                     Item { Layout.preferredWidth: 32 }
                 }
             }
@@ -410,7 +410,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             text: modelData.name
                             color: ThemeManager.textPrimaryColor
-                            font.pixelSize: 13.5
+                            font.pixelSize: 14
                             font.weight: Font.Medium
                             elide: Text.ElideRight
                         }
@@ -419,7 +419,7 @@ ColumnLayout {
                             Layout.preferredWidth: 72
                             text: modelData.categoryLabel
                             color: ThemeManager.textSecondaryColor
-                            font.pixelSize: 12.5
+                            font.pixelSize: 13
                         }
 
                         Label {
@@ -427,7 +427,7 @@ ColumnLayout {
                             horizontalAlignment: Text.AlignRight
                             text: BudgetController.formatMoney(modelData.amount)
                             color: ThemeManager.textPrimaryColor
-                            font.pixelSize: 13.5
+                            font.pixelSize: 14
                             font.weight: Font.DemiBold
                             font.family: "monospace"
                         }

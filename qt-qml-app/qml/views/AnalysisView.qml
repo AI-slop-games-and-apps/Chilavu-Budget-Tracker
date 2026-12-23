@@ -151,7 +151,7 @@ ColumnLayout {
                     text: BudgetController.analysisPeriod === "week"
                           ? ("of " + BudgetController.formatMoney(BudgetController.weeklyLimit) + " weekly limit")
                           : ("of " + BudgetController.formatMoney(BudgetController.monthlyLimit) + " monthly limit")
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     color: ThemeManager.textSecondaryColor
                 }
             }
@@ -180,7 +180,7 @@ ColumnLayout {
                 }
                 Label {
                     text: "daily limit " + BudgetController.formatMoney(BudgetController.dailyLimit)
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     color: ThemeManager.textSecondaryColor
                 }
             }
@@ -209,7 +209,7 @@ ColumnLayout {
                 }
                 Label {
                     text: BudgetController.analysisPeakLabel
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     color: ThemeManager.textSecondaryColor
                 }
             }
@@ -249,10 +249,10 @@ ColumnLayout {
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
 
-                    Label { Layout.fillWidth: true; text: "Series"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 54; horizontalAlignment: Text.AlignRight; text: "Share"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; text: "Daily Avg"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 106; horizontalAlignment: Text.AlignRight; text: "Total"; font.pixelSize: 11.5; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.fillWidth: true; text: "Series"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 54; horizontalAlignment: Text.AlignRight; text: "Share"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; text: "Daily Avg"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 106; horizontalAlignment: Text.AlignRight; text: "Total"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
                 }
             }
 
@@ -295,7 +295,7 @@ ColumnLayout {
                             Rectangle { width: 12; height: 3; radius: 1.5; color: lineCol }
                             Label {
                                 text: modelData.label
-                                font.pixelSize: 13.5
+                                font.pixelSize: 14
                                 font.weight: modelData.key === "total" ? Font.Bold : Font.Medium
                                 color: ThemeManager.textPrimaryColor
                             }
@@ -305,7 +305,7 @@ ColumnLayout {
                             Layout.preferredWidth: 54
                             horizontalAlignment: Text.AlignRight
                             text: modelData.share + "%"
-                            font.pixelSize: 12.5
+                            font.pixelSize: 13
                             font.family: "monospace"
                             color: ThemeManager.textSecondaryColor
                         }
@@ -314,7 +314,7 @@ ColumnLayout {
                             Layout.preferredWidth: 96
                             horizontalAlignment: Text.AlignRight
                             text: BudgetController.formatMoney(modelData.avg)
-                            font.pixelSize: 12.5
+                            font.pixelSize: 13
                             font.family: "monospace"
                             color: ThemeManager.textSecondaryColor
                         }
@@ -323,7 +323,7 @@ ColumnLayout {
                             Layout.preferredWidth: 106
                             horizontalAlignment: Text.AlignRight
                             text: BudgetController.formatMoney(modelData.total)
-                            font.pixelSize: 13.5
+                            font.pixelSize: 14
                             font.weight: modelData.key === "total" ? Font.Bold : Font.DemiBold
                             font.family: "monospace"
                             color: ThemeManager.textPrimaryColor

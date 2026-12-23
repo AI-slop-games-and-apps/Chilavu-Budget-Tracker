@@ -92,7 +92,7 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: ThemeManager.textSecondaryColor
-                    font.pixelSize: 12.5
+                    font.pixelSize: 13
                     text: root.periodLabel + " · Total spending curve on top with Food, Travel, and Others below"
                 }
             }

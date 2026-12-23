@@ -81,7 +81,7 @@ Dialog {
                     Label {
                         text: "Set your daily, weekly, and monthly spending limits. You can update them anytime in Settings."
                         color: ThemeManager.textSecondaryColor
-                        font.pixelSize: 12.5
+                        font.pixelSize: 13
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -112,7 +112,7 @@ Dialog {
                         radius: 10
                         color: ThemeManager.surfaceSubtleColor
                         border.color: dailyField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
-                        border.width: dailyField.activeFocus ? 1.5 : 1
+                        border.width: dailyField.activeFocus ? 2 : 1
                     }
                 }
             }
@@ -141,7 +141,7 @@ Dialog {
                         radius: 10
                         color: ThemeManager.surfaceSubtleColor
                         border.color: weeklyField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
-                        border.width: weeklyField.activeFocus ? 1.5 : 1
+                        border.width: weeklyField.activeFocus ? 2 : 1
                     }
                 }
             }
@@ -170,7 +170,7 @@ Dialog {
                         radius: 10
                         color: ThemeManager.surfaceSubtleColor
                         border.color: monthlyField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
-                        border.width: monthlyField.activeFocus ? 1.5 : 1
+                        border.width: monthlyField.activeFocus ? 2 : 1
                     }
                 }
             }
@@ -181,7 +181,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 text: root.errorText
                 color: ThemeManager.dangerColor
-                font.pixelSize: 12.5
+                font.pixelSize: 13
                 font.weight: Font.Medium
             }
 
