@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Chilavu Budget Tracker
+GenericName=Expense Tracker
+Comment=Offline personal expense tracker with charts, category filtering, and spending limits
+Exec=chilavu-budget-tracker
+Icon=chilavu-budget-tracker
+Terminal=false
+Categories=Office;Finance;Utility;
+Keywords=budget;expense;tracker;finance;money;spending;chilavu;
+StartupNotify=true

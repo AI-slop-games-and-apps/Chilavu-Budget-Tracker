@@ -1,0 +1,33 @@
+Source: chilavu-budget-tracker
+Section: utils
+Priority: optional
+Maintainer: Chilavu Contributors <maintainers@chilavu.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ ninja-build,
+ pkgconf,
+ qt6-base-dev,
+ qt6-declarative-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/chilavu/chilavu-budget-tracker
+
+Package: chilavu-budget-tracker
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ libqt6core6t64 | libqt6core6,
+ libqt6gui6t64 | libqt6gui6,
+ libqt6qml6,
+ libqt6quick6,
+ libqt6quickcontrols2-6,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window
+Description: Personal expense tracker with charts and spending limits
+ Chilavu Budget Tracker is an offline-first personal expense tracker with
+ daily, weekly, and monthly spending limits, category filtering, interactive
+ weekly bar charts, month summaries, and multi-line spending trend analysis.

@@ -1,0 +1,6 @@
+chilavu-budget-tracker (1.0.0-1) unstable; urgency=medium
+
+  * Initial native Qt 6 QML release of Chilavu Budget Tracker with Overview,
+    Month View, Analysis trends, Spending Limits, and unified Material 3 theming.
+
+ -- Chilavu Contributors <maintainers@chilavu.org>  Wed, 23 Dec 2026 00:00:00 +0000
