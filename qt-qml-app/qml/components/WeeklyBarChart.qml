@@ -11,11 +11,11 @@ Rectangle {
     property real weeklyLimit: BudgetController.weeklyLimit
     property string selectedDate: ""
 
-    radius: 20
+    radius: 16
     color: ThemeManager.surfaceColor
     border.color: ThemeManager.borderColor
     border.width: 1
-    implicitHeight: mainCol.implicitHeight + 40
+    implicitHeight: mainCol.implicitHeight + 36
 
     readonly property bool weekOverLimit: root.weeklyLimit > 0 && BudgetController.weeklyChartTotal > root.weeklyLimit
 
@@ -62,24 +62,23 @@ Rectangle {
     ColumnLayout {
         id: mainCol
         anchors.fill: parent
-        anchors.margins: 20
-        spacing: 14
+        anchors.margins: 18
+        spacing: 12
 
-        // Header + Material 3 Week stepper
+        // Header + Week stepper
         Flow {
             Layout.fillWidth: true
             spacing: 10
 
             ColumnLayout {
                 width: Math.max(200, mainCol.width - 196)
-                spacing: 4
+                spacing: 3
 
                 Label {
                     text: "Daily Spending This Week"
                     color: ThemeManager.textPrimaryColor
-                    font.pixelSize: 18
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: -0.2
+                    font.pixelSize: 17
+                    font.weight: Font.Bold
                 }
 
                 Label {
@@ -107,7 +106,7 @@ Rectangle {
 
                 AppButton {
                     compact: true
-                    variant: "tonal"
+                    variant: "secondary"
                     text: "This Week"
                     enabled: BudgetController.weekOffset !== 0
                     onClicked: BudgetController.resetWeek()
@@ -130,13 +129,13 @@ Rectangle {
 
             RowLayout {
                 spacing: 6
-                Rectangle { width: 10; height: 10; radius: 5; color: ThemeManager.accentColor }
+                Rectangle { width: 10; height: 10; radius: 2; color: ThemeManager.accentColor }
                 Label { text: "Within limit"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
             }
 
             RowLayout {
                 spacing: 6
-                Rectangle { width: 10; height: 10; radius: 5; color: ThemeManager.dangerColor }
+                Rectangle { width: 10; height: 10; radius: 2; color: ThemeManager.dangerColor }
                 Label { text: "Over daily limit"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
             }
 
@@ -152,6 +151,7 @@ Rectangle {
 
             Label {
                 font.pixelSize: 12
+                font.family: root.activeDayObj ? "monospace" : ""
                 font.weight: root.activeDayObj ? Font.DemiBold : Font.Normal
                 color: root.activeDayObj
                        ? (root.activeDayObj.overLimit ? ThemeManager.dangerColor : ThemeManager.textPrimaryColor)
@@ -165,10 +165,10 @@ Rectangle {
             }
         }
 
-        // Responsive Material 3 Bar Chart Canvas — dynamically fits all 7 days to container width
+        // Responsive Bar Chart Canvas — dynamically fits all 7 days to container width
         Item {
             Layout.fillWidth: true
-            implicitHeight: width < 430 ? 214 : 242
+            implicitHeight: width < 430 ? 210 : 238
 
             Canvas {
                 id: chartCanvas
@@ -177,8 +177,8 @@ Rectangle {
 
                 property real leftPad: width < 430 ? 34 : 50
                 property real rightPad: width < 430 ? 6 : 14
-                property real topPad: width < 430 ? 24 : 26
-                property real bottomPad: width < 430 ? 36 : 40
+                property real topPad: width < 430 ? 22 : 24
+                property real bottomPad: width < 430 ? 34 : 38
                 property real plotWidth: Math.max(160, width - leftPad - rightPad)
                 property real plotHeight: Math.max(80, height - topPad - bottomPad)
 
@@ -225,7 +225,7 @@ Rectangle {
 
                     // Horizontal grid lines + Y-axis labels
                     var ticks = [0, Math.round(yAxisMax * 0.5), yAxisMax]
-                    ctx.font = (isCompact ? "10px" : "11px") + " sans-serif"
+                    ctx.font = (isCompact ? "10px" : "11px") + " monospace"
                     ctx.textAlign = "right"
                     ctx.textBaseline = "middle"
 
@@ -245,34 +245,34 @@ Rectangle {
                     // Dynamically sized bar slots so all 7 days fit cleanly
                     var slotWidth = plotWidth / count
                     var ratioW = isCompact ? 0.54 : (isMedium ? 0.48 : 0.42)
-                    var barWidth = Math.max(16, Math.min(56, Math.floor(slotWidth * ratioW)))
-                    var barRadius = isCompact ? 6 : 9
+                    var barWidth = Math.max(16, Math.min(54, Math.floor(slotWidth * ratioW)))
+                    var barRadius = isCompact ? 4 : 6
 
                     for (var d = 0; d < count; ++d) {
                         var day = items[d]
                         var centerX = leftPad + slotWidth * d + slotWidth / 2.0
                         var barX = centerX - barWidth / 2.0
                         var barY = yFor(day.total)
-                        var barH = day.total > 0 ? Math.max(6, topPad + plotHeight - barY) : 0
+                        var barH = day.total > 0 ? Math.max(5, topPad + plotHeight - barY) : 0
                         var isToday = day.date === BudgetController.todayDateKey
                         var isSelected = day.date === root.selectedDate
 
                         // Selected column highlight
                         if (isSelected) {
-                            root.roundedRectPath(ctx, leftPad + slotWidth * d + 2, topPad, slotWidth - 4, plotHeight + bottomPad - 2, 10)
+                            root.roundedRectPath(ctx, leftPad + slotWidth * d + 2, topPad, slotWidth - 4, plotHeight + bottomPad - 2, 8)
                             ctx.fillStyle = ThemeManager.surfaceSubtleColor
                             ctx.fill()
                         }
 
-                        // Subtle Material bar track
+                        // Subtle bar track
                         root.roundedRectPath(ctx, barX, topPad, barWidth, plotHeight, barRadius)
                         ctx.save()
-                        ctx.globalAlpha = 0.55
+                        ctx.globalAlpha = 0.48
                         ctx.fillStyle = ThemeManager.surfaceSubtleColor
                         ctx.fill()
                         ctx.restore()
 
-                        // Filled Material bar
+                        // Filled bar
                         if (barH > 0) {
                             root.roundedRectPath(ctx, barX, barY, barWidth, barH, barRadius)
                             if (day.overLimit) {
@@ -294,11 +294,11 @@ Rectangle {
                             var valText = (Math.abs(day.total - Math.round(day.total)) < 0.005)
                                 ? String(Math.round(day.total))
                                 : (isCompact && day.total >= 100 ? String(Math.round(day.total)) : day.total.toFixed(1))
-                            ctx.font = "600 " + (isCompact ? "10px" : "11px") + " sans-serif"
+                            ctx.font = "600 " + (isCompact ? "10px" : "11px") + " monospace"
                             ctx.textAlign = "center"
                             ctx.textBaseline = "bottom"
                             ctx.fillStyle = day.overLimit ? ThemeManager.dangerColor : ThemeManager.textPrimaryColor
-                            ctx.fillText(valText, centerX, Math.max(14, barY - 6))
+                            ctx.fillText(valText, centerX, Math.max(13, barY - 5))
                         }
 
                         // Weekday & day number labels
@@ -306,14 +306,14 @@ Rectangle {
                         ctx.textAlign = "center"
                         ctx.textBaseline = "alphabetic"
                         ctx.fillStyle = isToday ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
-                        ctx.fillText(day.weekdayShort, centerX, height - (isCompact ? 16 : 17))
+                        ctx.fillText(day.weekdayShort, centerX, height - (isCompact ? 15 : 16))
 
-                        ctx.font = (isToday ? "600 " : "500 ") + (isCompact ? "10px" : "11px") + " sans-serif"
+                        ctx.font = (isToday ? "600 " : "500 ") + (isCompact ? "10px" : "11px") + " monospace"
                         ctx.fillStyle = isToday ? ThemeManager.accentColor : ThemeManager.textMutedColor
-                        ctx.fillText(String(day.dayOfMonth), centerX, height - 3)
+                        ctx.fillText(String(day.dayOfMonth), centerX, height - 2)
                     }
 
-                    // Dashed daily spending limit reference line + Material pill badge
+                    // Dashed daily spending limit reference line + crisp rectangular badge
                     if (root.dailyLimit > 0) {
                         var limitY = yFor(root.dailyLimit)
                         ctx.strokeStyle = ThemeManager.warningColor
@@ -321,13 +321,13 @@ Rectangle {
                         root.drawDashedLine(ctx, leftPad, limitY, width - rightPad, limitY, 6, 4)
 
                         var badgeText = (isCompact ? "Limit " : "Limit · ") + BudgetController.formatMoney(root.dailyLimit, true)
-                        ctx.font = "600 " + (isCompact ? "10px" : "11px") + " sans-serif"
+                        ctx.font = "600 " + (isCompact ? "10px" : "11px") + " monospace"
                         var tw = ctx.measureText(badgeText).width
-                        var badgeW = Math.min(plotWidth * 0.58, Math.max(86, tw + 18))
+                        var badgeW = Math.min(plotWidth * 0.58, Math.max(82, tw + 14))
                         var badgeX = width - rightPad - badgeW
-                        var badgeY = Math.max(3, limitY - 23)
+                        var badgeY = Math.max(2, limitY - 21)
 
-                        root.roundedRectPath(ctx, badgeX, badgeY, badgeW, 20, 10)
+                        root.roundedRectPath(ctx, badgeX, badgeY, badgeW, 18, 4)
                         ctx.fillStyle = ThemeManager.surfaceColor
                         ctx.fill()
                         ctx.strokeStyle = ThemeManager.borderColor
@@ -337,7 +337,7 @@ Rectangle {
                         ctx.fillStyle = ThemeManager.warningColor
                         ctx.textAlign = "center"
                         ctx.textBaseline = "middle"
-                        ctx.fillText(badgeText, badgeX + badgeW / 2.0, badgeY + 10)
+                        ctx.fillText(badgeText, badgeX + badgeW / 2.0, badgeY + 9)
                     }
                 }
             }

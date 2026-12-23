@@ -8,22 +8,22 @@ ColumnLayout {
 
     signal addExpenseForDate(string dateKey)
 
-    spacing: 20
+    spacing: 18
 
-    // Page heading + Material 3 Category Filter
+    // Page heading + Category Filter
     Flow {
         Layout.fillWidth: true
         spacing: 12
 
         ColumnLayout {
             width: Math.max(200, root.width - 320)
-            spacing: 3
+            spacing: 2
 
             Label {
                 text: "Spending Overview"
                 color: ThemeManager.textPrimaryColor
-                font.pixelSize: 24
-                font.weight: Font.DemiBold
+                font.pixelSize: 22
+                font.weight: Font.Bold
                 font.letterSpacing: -0.3
             }
 
@@ -40,15 +40,15 @@ ColumnLayout {
         }
     }
 
-    // 1. Monthly Overview Card (Material 3 20px card + nested tonal KPIs)
+    // 1. Monthly Overview Card (Matches Web rounded-2xl surface card with flat inline KPIs)
     Rectangle {
         id: overviewCard
         Layout.fillWidth: true
-        radius: 20
+        radius: 16
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
-        implicitHeight: overviewCardCol.implicitHeight + 40
+        implicitHeight: overviewCardCol.implicitHeight + 36
 
         readonly property bool isOverMonthly: BudgetController.monthlyRemaining < 0
         readonly property real progressRatio: BudgetController.monthlyLimit > 0
@@ -58,7 +58,7 @@ ColumnLayout {
         ColumnLayout {
             id: overviewCardCol
             anchors.fill: parent
-            anchors.margins: 20
+            anchors.margins: 18
             spacing: 16
 
             Flow {
@@ -67,8 +67,8 @@ ColumnLayout {
 
                 // Primary monthly total
                 ColumnLayout {
-                    width: root.width < 680 ? overviewCardCol.width : Math.floor(overviewCardCol.width * 0.46)
-                    spacing: 5
+                    width: root.width < 680 ? overviewCardCol.width : Math.floor(overviewCardCol.width * 0.48)
+                    spacing: 4
 
                     Label {
                         text: "Monthly Spending Total"
@@ -84,15 +84,17 @@ ColumnLayout {
                         Label {
                             text: BudgetController.formatMoney(BudgetController.currentMonthTotal)
                             color: ThemeManager.textPrimaryColor
-                            font.pixelSize: root.width < 460 ? 28 : 32
+                            font.pixelSize: root.width < 460 ? 26 : 30
+                            font.family: "monospace"
                             font.weight: Font.Bold
-                            font.letterSpacing: -0.5
+                            font.letterSpacing: -0.4
                         }
 
                         Label {
                             text: "/ " + BudgetController.formatMoney(BudgetController.monthlyLimit) + " limit"
                             color: ThemeManager.textMutedColor
                             font.pixelSize: 13
+                            font.family: "monospace"
                             font.weight: Font.Medium
                         }
                     }
@@ -111,112 +113,90 @@ ColumnLayout {
                     }
                 }
 
-                // Secondary KPIs in Material 3 14px tonal containers
+                // Secondary KPIs — flat inline 3-column grid (no nested boxes, matches Web)
                 GridLayout {
-                    width: root.width < 680 ? overviewCardCol.width : Math.floor(overviewCardCol.width * 0.50)
+                    width: root.width < 680 ? overviewCardCol.width : Math.floor(overviewCardCol.width * 0.48)
                     columns: 3
-                    columnSpacing: 10
-                    rowSpacing: 10
+                    columnSpacing: 16
+                    rowSpacing: 8
 
-                    Rectangle {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        radius: 14
-                        color: ThemeManager.surfaceSubtleColor
-                        implicitHeight: kpi1.implicitHeight + 20
-
-                        ColumnLayout {
-                            id: kpi1
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 3
-                            Label { text: "This Week"; font.pixelSize: 11; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
-                            Label {
-                                text: BudgetController.formatMoney(BudgetController.currentWeekTotal)
-                                font.pixelSize: 15
-                                font.weight: Font.Bold
-                                color: ThemeManager.textPrimaryColor
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                text: "of " + BudgetController.formatMoney(BudgetController.weeklyLimit, true)
-                                font.pixelSize: 11
-                                color: ThemeManager.textSecondaryColor
-                            }
+                        spacing: 3
+                        Label { text: "This Week"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
+                        Label {
+                            text: BudgetController.formatMoney(BudgetController.currentWeekTotal)
+                            font.pixelSize: 16
+                            font.family: "monospace"
+                            font.weight: Font.Bold
+                            color: ThemeManager.textPrimaryColor
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: "of " + BudgetController.formatMoney(BudgetController.weeklyLimit, true)
+                            font.pixelSize: 12
+                            font.family: "monospace"
+                            color: ThemeManager.textSecondaryColor
                         }
                     }
 
-                    Rectangle {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        radius: 14
-                        color: ThemeManager.surfaceSubtleColor
-                        implicitHeight: kpi2.implicitHeight + 20
-
-                        ColumnLayout {
-                            id: kpi2
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 3
-                            Label { text: "Daily Avg"; font.pixelSize: 11; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
-                            Label {
-                                text: BudgetController.formatMoney(BudgetController.currentMonthDailyAverage)
-                                font.pixelSize: 15
-                                font.weight: Font.Bold
-                                color: ThemeManager.textPrimaryColor
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                text: "limit " + BudgetController.formatMoney(BudgetController.dailyLimit, true)
-                                font.pixelSize: 11
-                                color: ThemeManager.textSecondaryColor
-                            }
+                        spacing: 3
+                        Label { text: "Daily Avg"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
+                        Label {
+                            text: BudgetController.formatMoney(BudgetController.currentMonthDailyAverage)
+                            font.pixelSize: 16
+                            font.family: "monospace"
+                            font.weight: Font.Bold
+                            color: ThemeManager.textPrimaryColor
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: "limit " + BudgetController.formatMoney(BudgetController.dailyLimit, true)
+                            font.pixelSize: 12
+                            font.family: "monospace"
+                            color: ThemeManager.textSecondaryColor
                         }
                     }
 
-                    Rectangle {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        radius: 14
-                        color: ThemeManager.surfaceSubtleColor
-                        implicitHeight: kpi3.implicitHeight + 20
-
-                        ColumnLayout {
-                            id: kpi3
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 3
-                            Label { text: "Entries"; font.pixelSize: 11; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
-                            Label {
-                                text: String(BudgetController.currentMonthCount)
-                                font.pixelSize: 15
-                                font.weight: Font.Bold
-                                color: ThemeManager.textPrimaryColor
-                            }
-                            Label {
-                                text: "this month"
-                                font.pixelSize: 11
-                                color: ThemeManager.textSecondaryColor
-                            }
+                        spacing: 3
+                        Label { text: "Entries"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
+                        Label {
+                            text: String(BudgetController.currentMonthCount)
+                            font.pixelSize: 16
+                            font.family: "monospace"
+                            font.weight: Font.Bold
+                            color: ThemeManager.textPrimaryColor
+                        }
+                        Label {
+                            text: "this month"
+                            font.pixelSize: 12
+                            color: ThemeManager.textSecondaryColor
                         }
                     }
                 }
             }
 
-            // Material 3 Linear Progress Indicator (rounded track + animated fill)
+            // Monthly Limit Progress Bar
             Rectangle {
                 Layout.fillWidth: true
-                height: 10
-                radius: 5
+                height: 8
+                radius: 4
                 color: ThemeManager.surfaceMutedColor
 
                 Rectangle {
                     width: parent.width * overviewCard.progressRatio
                     height: parent.height
-                    radius: 5
+                    radius: 4
                     color: overviewCard.isOverMonthly ? ThemeManager.dangerColor : ThemeManager.accentColor
 
                     Behavior on width {
-                        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                     }
                 }
             }
@@ -226,7 +206,7 @@ ColumnLayout {
 
             Flow {
                 Layout.fillWidth: true
-                spacing: 10
+                spacing: 8
 
                 Repeater {
                     model: [
@@ -243,12 +223,12 @@ ColumnLayout {
                                                       : (modelData.id === "travel" ? ThemeManager.travelColor : ThemeManager.othersColor)
 
                         padding: 0
-                        implicitHeight: 34
-                        implicitWidth: catRow.implicitWidth + 20
+                        implicitHeight: 30
+                        implicitWidth: catRow.implicitWidth + 14
                         onClicked: BudgetController.categoryFilter = (BudgetController.categoryFilter === modelData.id ? "all" : modelData.id)
 
                         background: Rectangle {
-                            radius: 17
+                            radius: 6
                             color: catBtn.isActiveFilter
                                    ? ThemeManager.accentTonalColor
                                    : (catBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
@@ -262,17 +242,19 @@ ColumnLayout {
                                 anchors.centerIn: parent
                                 spacing: 6
 
-                                Rectangle { width: 9; height: 9; radius: 5; color: catBtn.dotCol }
+                                Rectangle { width: 8; height: 8; radius: 4; color: catBtn.dotCol }
                                 Label { text: catBtn.modelData.label; font.pixelSize: 13; font.weight: Font.Medium; color: ThemeManager.textSecondaryColor }
                                 Label {
                                     text: BudgetController.formatMoney(catBtn.modelData.amount)
                                     font.pixelSize: 13
+                                    font.family: "monospace"
                                     font.weight: Font.DemiBold
                                     color: ThemeManager.textPrimaryColor
                                 }
                                 Label {
                                     text: "(" + catBtn.modelData.share + "%)"
                                     font.pixelSize: 12
+                                    font.family: "monospace"
                                     color: ThemeManager.textMutedColor
                                 }
                             }
@@ -283,8 +265,8 @@ ColumnLayout {
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 8
-                radius: 4
+                height: 6
+                radius: 3
                 color: ThemeManager.surfaceMutedColor
                 clip: true
 
@@ -319,19 +301,19 @@ ColumnLayout {
     Rectangle {
         id: todayCard
         Layout.fillWidth: true
-        radius: 20
+        radius: 16
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
-        implicitHeight: todayCol.implicitHeight + 40
+        implicitHeight: todayCol.implicitHeight + 36
 
         readonly property real todayRemaining: BudgetController.dailyLimit - BudgetController.todayTotal
 
         ColumnLayout {
             id: todayCol
             anchors.fill: parent
-            anchors.margins: 20
-            spacing: 14
+            anchors.margins: 18
+            spacing: 12
 
             RowLayout {
                 Layout.fillWidth: true
@@ -339,7 +321,7 @@ ColumnLayout {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 3
+                    spacing: 2
 
                     Label {
                         text: "Today · " + BudgetController.todayDisplayDate
@@ -355,7 +337,8 @@ ColumnLayout {
                         Label {
                             text: BudgetController.formatMoney(BudgetController.todayTotal)
                             color: ThemeManager.textPrimaryColor
-                            font.pixelSize: 24
+                            font.pixelSize: 22
+                            font.family: "monospace"
                             font.weight: Font.Bold
                             font.letterSpacing: -0.3
                         }
@@ -377,32 +360,39 @@ ColumnLayout {
 
                 AppButton {
                     compact: true
-                    variant: "tonal"
+                    variant: "secondary"
                     iconName: "plus"
                     text: "Add Today"
                     onClicked: root.addExpenseForDate(BudgetController.todayDateKey)
                 }
             }
 
-            // Table header
+            // Hairline table header (matches Web table header)
             Rectangle {
                 visible: BudgetController.todayExpensesModel.length > 0
                 Layout.fillWidth: true
-                height: 36
-                color: ThemeManager.surfaceSubtleColor
-                radius: 10
+                height: 1
+                color: ThemeManager.borderColor
+            }
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    spacing: 8
+            RowLayout {
+                visible: BudgetController.todayExpensesModel.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: 4
+                Layout.rightMargin: 4
+                spacing: 8
 
-                    Label { Layout.fillWidth: true; text: "Expense"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 76; text: "Category"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 104; horizontalAlignment: Text.AlignRight; text: "Amount"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Item { Layout.preferredWidth: 36 }
-                }
+                Label { Layout.fillWidth: true; text: "Expense"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
+                Label { Layout.preferredWidth: 76; text: "Category"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
+                Label { Layout.preferredWidth: 104; horizontalAlignment: Text.AlignRight; text: "Amount"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
+                Item { Layout.preferredWidth: 34 }
+            }
+
+            Rectangle {
+                visible: BudgetController.todayExpensesModel.length > 0
+                Layout.fillWidth: true
+                height: 1
+                color: ThemeManager.borderColor
             }
 
             // Empty state
@@ -436,10 +426,10 @@ ColumnLayout {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 14
-                        Layout.rightMargin: 6
-                        Layout.topMargin: 10
-                        Layout.bottomMargin: 10
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 2
+                        Layout.topMargin: 8
+                        Layout.bottomMargin: 8
                         spacing: 8
 
                         Label {
@@ -464,6 +454,7 @@ ColumnLayout {
                             text: BudgetController.formatMoney(modelData.amount)
                             color: ThemeManager.textPrimaryColor
                             font.pixelSize: 14
+                            font.family: "monospace"
                             font.weight: Font.DemiBold
                         }
 

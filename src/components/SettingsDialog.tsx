@@ -384,10 +384,10 @@ export function SettingsDialog({
                 <div
                   role="group"
                   aria-label="Export file format"
-                  className="inline-grid grid-cols-2 overflow-hidden rounded-full border"
+                  className="inline-flex items-center gap-1 rounded-xl border p-1"
                   style={{
-                    borderColor: 'var(--fl-border-strong)',
-                    backgroundColor: 'var(--fl-surface)',
+                    borderColor: 'var(--fl-border)',
+                    backgroundColor: 'var(--fl-surface-subtle)',
                   }}
                 >
                   {(
@@ -395,7 +395,7 @@ export function SettingsDialog({
                       { id: 'xlsx', label: 'Excel (.xlsx)' },
                       { id: 'csv', label: 'CSV (.csv)' },
                     ] as const
-                  ).map((option, idx) => {
+                  ).map((option) => {
                     const isSelected = exportFormat === option.id;
                     return (
                       <button
@@ -403,19 +403,12 @@ export function SettingsDialog({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setExportFormat(option.id)}
-                        className="inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-xs font-semibold transition-colors"
+                        className="inline-flex h-8 items-center justify-center rounded-lg px-3 text-xs font-semibold transition-colors"
                         style={{
-                          backgroundColor: isSelected
-                            ? 'var(--fl-accent-tonal)'
-                            : 'transparent',
-                          color: isSelected
-                            ? 'var(--fl-accent)'
-                            : 'var(--fl-text-secondary)',
-                          borderLeft:
-                            idx > 0 ? '1px solid var(--fl-border-strong)' : undefined,
+                          backgroundColor: isSelected ? 'var(--fl-accent)' : 'transparent',
+                          color: isSelected ? 'var(--fl-on-accent)' : 'var(--fl-text-secondary)',
                         }}
                       >
-                        {isSelected && <Check className="h-3.5 w-3.5" />}
                         {option.label}
                       </button>
                     );
@@ -427,11 +420,10 @@ export function SettingsDialog({
                 <button
                   type="button"
                   onClick={handleExportData}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors hover:opacity-90"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-colors hover:bg-[var(--fl-surface-muted)]"
                   style={{
-                    backgroundColor: 'var(--fl-accent-tonal)',
-                    borderColor: 'var(--fl-accent-border)',
-                    color: 'var(--fl-accent)',
+                    borderColor: 'var(--fl-border-strong)',
+                    color: 'var(--fl-text-primary)',
                   }}
                 >
                   <Download className="h-4 w-4" />

@@ -12,11 +12,11 @@
 
 namespace {
 
-void configureMaterialTypography(QGuiApplication &app) {
+void configureAppTypography(QGuiApplication &app) {
     const QStringList preferred = {
-        QStringLiteral("Roboto"),
-        QStringLiteral("Noto Sans"),
+        QStringLiteral("DM Sans"),
         QStringLiteral("Inter"),
+        QStringLiteral("Noto Sans"),
         QStringLiteral("Ubuntu"),
         QStringLiteral("Cantarell"),
         QStringLiteral("DejaVu Sans")
@@ -43,7 +43,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName(QStringLiteral("Chilavu Budget Tracker"));
     app.setApplicationVersion(QStringLiteral("1.0.0"));
 
-    configureMaterialTypography(app);
+    configureAppTypography(app);
 
     const bool smokeTest = app.arguments().contains(QStringLiteral("--smoke-test"));
 

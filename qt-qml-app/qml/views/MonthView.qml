@@ -98,7 +98,7 @@ ColumnLayout {
                         Label {
                             text: BudgetController.monthHeading
                             color: ThemeManager.textPrimaryColor
-                            font.pixelSize: root.isSmallScreen ? 22 : 26
+                            font.pixelSize: root.isSmallScreen ? 22 : 24
                             font.weight: Font.Bold
                             font.letterSpacing: -0.3
                             elide: Text.ElideRight
@@ -130,27 +130,27 @@ ColumnLayout {
             }
         }
 
-        // Material 3 Outlined Segmented Toggle: Daily / Weeks only
+        // Web-style Segmented Toggle: Daily / Weeks only (solid accent active tab)
         Rectangle {
-            implicitHeight: 40
-            implicitWidth: modeRow.implicitWidth
-            radius: 20
-            color: ThemeManager.surfaceColor
-            border.color: ThemeManager.borderStrongColor
+            implicitHeight: 38
+            implicitWidth: modeRow.implicitWidth + 8
+            radius: 10
+            color: ThemeManager.surfaceSubtleColor
+            border.color: ThemeManager.borderColor
             border.width: 1
-            clip: true
 
             RowLayout {
                 id: modeRow
                 anchors.fill: parent
-                spacing: 0
+                anchors.margins: 4
+                spacing: 4
 
                 AbstractButton {
                     id: dailyModeBtn
                     readonly property bool isSel: !BudgetController.monthShowWeeksOnly
                     padding: 0
                     Layout.fillHeight: true
-                    implicitWidth: dailyModeRow.implicitWidth + 26
+                    implicitWidth: dailyModeLbl.implicitWidth + 22
                     onClicked: {
                         root.expandedDay = ""
                         root.expandedWeek = -1
@@ -158,39 +158,22 @@ ColumnLayout {
                     }
 
                     background: Rectangle {
+                        radius: 7
                         color: dailyModeBtn.isSel
-                               ? ThemeManager.accentTonalColor
-                               : (dailyModeBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
+                               ? ThemeManager.accentColor
+                               : (dailyModeBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent")
                     }
 
                     contentItem: Item {
-                        RowLayout {
-                            id: dailyModeRow
+                        Label {
+                            id: dailyModeLbl
                             anchors.centerIn: parent
-                            spacing: 5
-
-                            AppIcon {
-                                visible: dailyModeBtn.isSel
-                                width: 14
-                                height: 14
-                                iconName: "check"
-                                color: ThemeManager.accentColor
-                            }
-
-                            Label {
-                                text: "Daily"
-                                font.pixelSize: 13
-                                font.weight: Font.DemiBold
-                                color: dailyModeBtn.isSel ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
-                            }
+                            text: "Daily"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: dailyModeBtn.isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
                         }
                     }
-                }
-
-                Rectangle {
-                    Layout.fillHeight: true
-                    width: 1
-                    color: ThemeManager.borderStrongColor
                 }
 
                 AbstractButton {
@@ -198,7 +181,7 @@ ColumnLayout {
                     readonly property bool isSel: BudgetController.monthShowWeeksOnly
                     padding: 0
                     Layout.fillHeight: true
-                    implicitWidth: weeksModeRow.implicitWidth + 26
+                    implicitWidth: weeksModeLbl.implicitWidth + 22
                     onClicked: {
                         root.expandedDay = ""
                         root.expandedWeek = -1
@@ -206,31 +189,20 @@ ColumnLayout {
                     }
 
                     background: Rectangle {
+                        radius: 7
                         color: weeksModeBtn.isSel
-                               ? ThemeManager.accentTonalColor
-                               : (weeksModeBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
+                               ? ThemeManager.accentColor
+                               : (weeksModeBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent")
                     }
 
                     contentItem: Item {
-                        RowLayout {
-                            id: weeksModeRow
+                        Label {
+                            id: weeksModeLbl
                             anchors.centerIn: parent
-                            spacing: 5
-
-                            AppIcon {
-                                visible: weeksModeBtn.isSel
-                                width: 14
-                                height: 14
-                                iconName: "check"
-                                color: ThemeManager.accentColor
-                            }
-
-                            Label {
-                                text: "Weeks only"
-                                font.pixelSize: 13
-                                font.weight: Font.DemiBold
-                                color: weeksModeBtn.isSel ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
-                            }
+                            text: "Weeks only"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: weeksModeBtn.isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
                         }
                     }
                 }
@@ -241,7 +213,7 @@ ColumnLayout {
     // 2. Unified Top Stats Card (2x2 hairline-divided grid on small screens, 4-column strip on wide screens)
     Rectangle {
         Layout.fillWidth: true
-        radius: 20
+        radius: 16
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
@@ -278,6 +250,7 @@ ColumnLayout {
                     Label {
                         text: BudgetController.formatMoney(BudgetController.monthTotalSpent)
                         font.pixelSize: root.isSmallScreen ? 18 : 22
+                        font.family: "monospace"
                         font.weight: Font.Bold
                         font.letterSpacing: -0.2
                         color: root.isMonthlyOver ? ThemeManager.dangerColor : ThemeManager.textPrimaryColor
@@ -287,6 +260,7 @@ ColumnLayout {
                     Label {
                         text: root.monthlyPct + "% of " + BudgetController.formatMoney(BudgetController.monthlyLimit, true) + " limit"
                         font.pixelSize: 12
+                        font.family: "monospace"
                         color: ThemeManager.textSecondaryColor
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -327,6 +301,7 @@ ColumnLayout {
                                                            ? root.averagePerWeek
                                                            : BudgetController.monthAveragePerActiveDay)
                         font.pixelSize: root.isSmallScreen ? 18 : 22
+                        font.family: "monospace"
                         font.weight: Font.Bold
                         font.letterSpacing: -0.2
                         color: ThemeManager.textPrimaryColor
@@ -389,6 +364,7 @@ ColumnLayout {
                                                         : BudgetController.monthDaysOverLimit
                         text: String(countVal)
                         font.pixelSize: root.isSmallScreen ? 18 : 22
+                        font.family: "monospace"
                         font.weight: Font.Bold
                         color: countVal > 0 ? ThemeManager.dangerColor : ThemeManager.successColor
                     }
@@ -397,6 +373,7 @@ ColumnLayout {
                                                                       ? BudgetController.weeklyLimit
                                                                       : BudgetController.dailyLimit)
                         font.pixelSize: 12
+                        font.family: "monospace"
                         color: ThemeManager.textSecondaryColor
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -446,6 +423,7 @@ ColumnLayout {
                                                            ? BudgetController.monthHighestWeekTotal
                                                            : BudgetController.monthHighestDayTotal)
                         font.pixelSize: root.isSmallScreen ? 18 : 22
+                        font.family: "monospace"
                         font.weight: Font.Bold
                         font.letterSpacing: -0.2
                         color: ThemeManager.textPrimaryColor
@@ -469,16 +447,16 @@ ColumnLayout {
     // 3. Main Breakdown Table Card (Matches Web MonthView small-screen & desktop layout)
     Rectangle {
         Layout.fillWidth: true
-        radius: 20
+        radius: 16
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
-        implicitHeight: tableCol.implicitHeight + (root.isSmallScreen ? 32 : 40)
+        implicitHeight: tableCol.implicitHeight + (root.isSmallScreen ? 32 : 36)
 
         ColumnLayout {
             id: tableCol
             anchors.fill: parent
-            anchors.margins: root.isSmallScreen ? 16 : 20
+            anchors.margins: root.isSmallScreen ? 16 : 18
             spacing: 0
 
             // Card Header: Breakdown Title + Hide zero-spend days checkbox
@@ -493,7 +471,7 @@ ColumnLayout {
 
                     Label {
                         text: BudgetController.monthShowWeeksOnly ? "Weekly Breakdown" : "Daily Breakdown"
-                        font.pixelSize: root.isSmallScreen ? 16 : 18
+                        font.pixelSize: root.isSmallScreen ? 16 : 17
                         font.weight: Font.Bold
                         font.letterSpacing: -0.2
                         color: ThemeManager.textPrimaryColor
@@ -510,17 +488,17 @@ ColumnLayout {
                     }
                 }
 
-                // Inline Material Checkbox: Hide zero-spend days (Daily mode only)
+                // Inline Checkbox: Hide zero-spend days (Daily mode only)
                 AbstractButton {
                     id: hideEmptyBtn
                     visible: !BudgetController.monthShowWeeksOnly
                     padding: 0
-                    implicitHeight: 32
+                    implicitHeight: 30
                     implicitWidth: hideEmptyRow.implicitWidth + 8
                     onClicked: root.hideEmptyDays = !root.hideEmptyDays
 
                     background: Rectangle {
-                        radius: 8
+                        radius: 6
                         color: hideEmptyBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent"
                     }
 
@@ -528,22 +506,22 @@ ColumnLayout {
                         RowLayout {
                             id: hideEmptyRow
                             anchors.centerIn: parent
-                            spacing: 8
+                            spacing: 7
 
                             Rectangle {
-                                width: 18
-                                height: 18
+                                width: 16
+                                height: 16
                                 radius: 4
                                 color: root.hideEmptyDays ? ThemeManager.accentColor : "transparent"
                                 border.color: root.hideEmptyDays ? ThemeManager.accentColor : ThemeManager.borderStrongColor
-                                border.width: 2
+                                border.width: 1
 
                                 AppIcon {
                                     visible: root.hideEmptyDays
                                     anchors.centerIn: parent
-                                    width: 12
-                                    height: 12
-                                    strokeWidth: 2.6
+                                    width: 11
+                                    height: 11
+                                    strokeWidth: 2.4
                                     iconName: "check"
                                     color: ThemeManager.onAccentColor
                                 }
@@ -567,7 +545,7 @@ ColumnLayout {
                 color: ThemeManager.borderColor
             }
 
-            // Clean Web-style column header row (no bulky box)
+            // Clean Web-style column header row
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 10
@@ -651,7 +629,7 @@ ColumnLayout {
                         id: dayRowBtn
                         padding: 0
                         Layout.fillWidth: true
-                        implicitHeight: 44
+                        implicitHeight: 42
                         onClicked: {
                             if (modelData.count === 0) return
                             root.expandedDay = isExpanded ? "" : modelData.date
@@ -689,6 +667,7 @@ ColumnLayout {
                                     Label {
                                         text: modelData.shortDate
                                         font.pixelSize: 13
+                                        font.family: "monospace"
                                         font.weight: Font.DemiBold
                                         color: isToday ? ThemeManager.accentColor : ThemeManager.textPrimaryColor
                                     }
@@ -739,6 +718,7 @@ ColumnLayout {
                                               ? (modelData.overLimit ? "Over limit" : (modelData.percentOfLimit + "%"))
                                               : ""
                                         font.pixelSize: 12
+                                        font.family: "monospace"
                                         color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textMutedColor
                                     }
                                 }
@@ -749,6 +729,7 @@ ColumnLayout {
                                     horizontalAlignment: Text.AlignRight
                                     text: BudgetController.formatMoney(modelData.total)
                                     font.pixelSize: 13
+                                    font.family: "monospace"
                                     font.weight: Font.DemiBold
                                     color: modelData.overLimit ? ThemeManager.dangerColor
                                            : (modelData.total > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
@@ -761,7 +742,7 @@ ColumnLayout {
                     Rectangle {
                         visible: isExpanded && modelData.expenses && modelData.expenses.length > 0
                         Layout.fillWidth: true
-                        radius: 12
+                        radius: 10
                         color: ThemeManager.surfaceSubtleColor
                         implicitHeight: expDetailCol.implicitHeight + 16
 
@@ -793,6 +774,7 @@ ColumnLayout {
                                     Label {
                                         text: BudgetController.formatMoney(modelData.amount)
                                         font.pixelSize: 13
+                                        font.family: "monospace"
                                         font.weight: Font.DemiBold
                                         color: ThemeManager.textPrimaryColor
                                     }
@@ -834,7 +816,7 @@ ColumnLayout {
                         id: weekRowBtn
                         padding: 0
                         Layout.fillWidth: true
-                        implicitHeight: root.isSmallScreen ? 52 : 48
+                        implicitHeight: root.isSmallScreen ? 50 : 46
                         onClicked: {
                             if (modelData.count === 0) return
                             root.expandedWeek = isExpanded ? -1 : modelData.weekIndex
@@ -927,6 +909,7 @@ ColumnLayout {
                                               ? (modelData.overLimit ? "Over limit" : (modelData.percentOfLimit + "%"))
                                               : ""
                                         font.pixelSize: 12
+                                        font.family: "monospace"
                                         color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textMutedColor
                                     }
                                 }
@@ -937,6 +920,7 @@ ColumnLayout {
                                     horizontalAlignment: Text.AlignRight
                                     text: BudgetController.formatMoney(modelData.total)
                                     font.pixelSize: 13
+                                    font.family: "monospace"
                                     font.weight: Font.DemiBold
                                     color: modelData.overLimit ? ThemeManager.dangerColor
                                            : (modelData.total > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
@@ -949,7 +933,7 @@ ColumnLayout {
                     Rectangle {
                         visible: isExpanded && modelData.activeDays && modelData.activeDays.length > 0
                         Layout.fillWidth: true
-                        radius: 12
+                        radius: 10
                         color: ThemeManager.surfaceSubtleColor
                         implicitHeight: wkDetailCol.implicitHeight + 16
 
@@ -981,6 +965,7 @@ ColumnLayout {
                                     Label {
                                         text: BudgetController.formatMoney(modelData.total)
                                         font.pixelSize: 13
+                                        font.family: "monospace"
                                         font.weight: Font.DemiBold
                                         color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textPrimaryColor
                                     }

@@ -13,7 +13,7 @@ Rectangle {
     signal addExpenseRequested()
     signal settingsRequested()
 
-    implicitHeight: 64
+    implicitHeight: 58
     color: ThemeManager.surfaceColor
 
     // Bottom hairline divider
@@ -31,21 +31,21 @@ Rectangle {
         anchors.rightMargin: root.compactMode ? 14 : 24
         spacing: root.compactMode ? 8 : 20
 
-        // Zone 1: Brand mark (Material 3 squircle) + single-line title
+        // Zone 1: Brand mark + single-line title
         RowLayout {
-            spacing: root.compactMode ? 10 : 12
+            spacing: root.compactMode ? 8 : 10
             Layout.fillWidth: root.compactMode
 
             Rectangle {
-                width: 36
-                height: 36
-                radius: 12
+                width: 30
+                height: 30
+                radius: 8
                 color: ThemeManager.accentColor
 
                 AppIcon {
                     anchors.centerIn: parent
-                    width: 20
-                    height: 20
+                    width: 18
+                    height: 18
                     iconName: "logo"
                     color: ThemeManager.onAccentColor
                 }
@@ -54,28 +54,27 @@ Rectangle {
             Label {
                 text: "Chilavu Budget Tracker"
                 color: ThemeManager.textPrimaryColor
-                font.pixelSize: root.compactMode ? 16 : 18
-                font.weight: Font.DemiBold
-                font.letterSpacing: -0.2
+                font.pixelSize: root.compactMode ? 15 : 17
+                font.weight: Font.Bold
                 elide: Text.ElideRight
                 Layout.fillWidth: root.compactMode
             }
         }
 
-        // Zone 2: Desktop Material 3 tonal pill navigation tabs
+        // Zone 2: Desktop primary text navigation tabs (Web underline style)
         RowLayout {
             visible: !root.compactMode
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignHCenter
-            spacing: 6
+            spacing: 4
 
             Item { Layout.fillWidth: true }
 
             Repeater {
                 model: [
-                    { id: "overview", label: "Overview", icon: "overview" },
-                    { id: "month", label: "Month View", icon: "calendar" },
-                    { id: "analysis", label: "Analysis", icon: "analysis" }
+                    { id: "overview", label: "Overview" },
+                    { id: "month", label: "Month View" },
+                    { id: "analysis", label: "Analysis" }
                 ]
 
                 delegate: AbstractButton {
@@ -84,44 +83,32 @@ Rectangle {
                     readonly property bool isActive: root.activeTab === modelData.id
 
                     padding: 0
-                    implicitHeight: 38
-                    implicitWidth: navTabRow.implicitWidth + 28
+                    implicitHeight: root.implicitHeight
+                    implicitWidth: tabLabel.implicitWidth + 24
                     onClicked: root.tabSelected(modelData.id)
 
-                    background: Rectangle {
-                        radius: 19
-                        color: navTabBtn.isActive
-                               ? ThemeManager.accentTonalColor
-                               : (navTabBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
-                        border.color: navTabBtn.isActive ? ThemeManager.accentBorderColor : "transparent"
-                        border.width: navTabBtn.isActive ? 1 : 0
-
-                        Behavior on color {
-                            ColorAnimation { duration: 140 }
+                    background: Item {
+                        Rectangle {
+                            visible: navTabBtn.isActive
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            anchors.bottom: parent.bottom
+                            height: 2
+                            radius: 1
+                            color: ThemeManager.accentColor
                         }
                     }
 
-                    contentItem: Item {
-                        RowLayout {
-                            id: navTabRow
-                            anchors.centerIn: parent
-                            spacing: 7
-
-                            AppIcon {
-                                width: 17
-                                height: 17
-                                iconName: navTabBtn.modelData.icon
-                                color: navTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textMutedColor
-                            }
-
-                            Label {
-                                text: navTabBtn.modelData.label
-                                font.pixelSize: 14
-                                font.weight: navTabBtn.isActive ? Font.DemiBold : Font.Medium
-                                font.letterSpacing: 0.1
-                                color: navTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
-                            }
-                        }
+                    contentItem: Label {
+                        id: tabLabel
+                        text: navTabBtn.modelData.label
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: 14
+                        font.weight: navTabBtn.isActive ? Font.DemiBold : Font.Medium
+                        color: navTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
                     }
                 }
             }
@@ -129,9 +116,9 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
 
-        // Zone 3: Theme toggle, Settings, Material 3 Extended FAB CTA
+        // Zone 3: Theme toggle, Settings, Primary + Add Expense CTA
         RowLayout {
-            spacing: root.compactMode ? 6 : 8
+            spacing: root.compactMode ? 4 : 8
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 
             AppButton {
@@ -151,7 +138,7 @@ Rectangle {
             }
 
             AppButton {
-                variant: "fab"
+                variant: "primary"
                 compact: root.compactMode
                 iconName: "plus"
                 text: root.compactMode ? "" : "Add Expense"

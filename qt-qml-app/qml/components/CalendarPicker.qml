@@ -3,38 +3,47 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Chilavu
 
-// Material Design 3 Inline Date Picker Card
 Rectangle {
     id: root
 
     property string selectedDate: BudgetController.todayDateKey
+    signal datePicked(string dateKey)
+
     property int viewYear: BudgetController.yearOfDate(selectedDate)
     property int viewMonth: BudgetController.monthOfDate(selectedDate)
 
-    signal datePicked(string dateKey)
+    onSelectedDateChanged: {
+        if (selectedDate.length === 10) {
+            viewYear = BudgetController.yearOfDate(selectedDate)
+            viewMonth = BudgetController.monthOfDate(selectedDate)
+        }
+    }
 
-    radius: 20
-    color: ThemeManager.surfaceSubtleColor
-    border.color: ThemeManager.borderColor
-    border.width: 1
-    implicitHeight: calCol.implicitHeight + 28
-
-    readonly property var cells: BudgetController.calendarGrid(viewYear, viewMonth)
-
-    function stepViewMonth(delta) {
+    function stepMonth(delta) {
         var m = viewMonth + delta
         var y = viewYear
-        while (m < 1) { m += 12; y -= 1 }
-        while (m > 12) { m -= 12; y += 1 }
+        if (m < 1) {
+            m = 12
+            y -= 1
+        } else if (m > 12) {
+            m = 1
+            y += 1
+        }
         viewYear = y
         viewMonth = m
     }
 
+    radius: 14
+    color: ThemeManager.surfaceColor
+    border.color: ThemeManager.borderStrongColor
+    border.width: 1
+    implicitHeight: calCol.implicitHeight + 24
+
     ColumnLayout {
         id: calCol
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 10
+        anchors.margins: 12
+        spacing: 8
 
         RowLayout {
             Layout.fillWidth: true
@@ -43,8 +52,8 @@ Rectangle {
                 compact: true
                 variant: "ghost"
                 iconName: "chevron-left"
-                Accessible.name: "Previous month"
-                onClicked: root.stepViewMonth(-1)
+                Accessible.name: "Previous calendar month"
+                onClicked: root.stepMonth(-1)
             }
 
             Label {
@@ -54,105 +63,94 @@ Rectangle {
                 color: ThemeManager.textPrimaryColor
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
-                font.letterSpacing: 0.1
             }
 
             AppButton {
                 compact: true
                 variant: "ghost"
                 iconName: "chevron-right"
-                Accessible.name: "Next month"
-                onClicked: root.stepViewMonth(1)
+                Accessible.name: "Next calendar month"
+                onClicked: root.stepMonth(1)
             }
         }
 
-        // Monday-first weekday headers + circular Material 3 day buttons
+        // Weekday headers
         GridLayout {
             Layout.fillWidth: true
             columns: 7
-            columnSpacing: 2
+            columnSpacing: 4
             rowSpacing: 4
 
             Repeater {
-                model: ["M", "T", "W", "T", "F", "S", "S"]
+                model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
                 delegate: Label {
                     required property string modelData
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
-                    font.pixelSize: 12
-                    font.weight: Font.DemiBold
                     color: ThemeManager.textMutedColor
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
                 }
             }
 
+            // 42 day cells (Web rounded-lg style)
             Repeater {
-                model: root.cells
+                model: BudgetController.calendarGrid(root.viewYear, root.viewMonth)
 
-                delegate: Item {
-                    id: cellWrap
+                delegate: AbstractButton {
+                    id: dayCell
                     required property var modelData
-                    readonly property bool isSelected: modelData.date === root.selectedDate
+                    readonly property bool isSel: modelData.date === root.selectedDate
                     readonly property bool isToday: modelData.date === BudgetController.todayDateKey
 
+                    padding: 0
                     Layout.fillWidth: true
-                    implicitHeight: 36
+                    implicitHeight: 34
+                    opacity: (modelData.inCurrentMonth || isSel) ? 1.0 : 0.45
+                    onClicked: root.datePicked(modelData.date)
 
-                    AbstractButton {
-                        id: dayBtn
-                        width: 36
-                        height: 36
-                        anchors.centerIn: parent
-                        padding: 0
-                        onClicked: root.datePicked(cellWrap.modelData.date)
+                    background: Rectangle {
+                        radius: 8
+                        color: dayCell.isSel
+                               ? ThemeManager.accentColor
+                               : (dayCell.isToday
+                                  ? ThemeManager.accentTonalColor
+                                  : (dayCell.hovered ? ThemeManager.surfaceMutedColor : "transparent"))
+                    }
 
-                        background: Rectangle {
-                            radius: 18
-                            color: cellWrap.isSelected
-                                   ? ThemeManager.accentColor
-                                   : (dayBtn.down ? ThemeManager.surfaceMutedColor
-                                                  : (dayBtn.hovered ? ThemeManager.accentTonalColor : "transparent"))
-                            border.color: (!cellWrap.isSelected && cellWrap.isToday) ? ThemeManager.accentColor : "transparent"
-                            border.width: (!cellWrap.isSelected && cellWrap.isToday) ? 1 : 0
-
-                            Behavior on color {
-                                ColorAnimation { duration: 110 }
-                            }
-                        }
-
-                        contentItem: Label {
-                            text: String(cellWrap.modelData.day)
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            font.pixelSize: 13
-                            font.weight: (cellWrap.isSelected || cellWrap.isToday) ? Font.DemiBold : Font.Normal
-                            color: cellWrap.isSelected
-                                   ? ThemeManager.onAccentColor
-                                   : (cellWrap.isToday
-                                      ? ThemeManager.accentColor
-                                      : (cellWrap.modelData.inCurrentMonth ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor))
-                            opacity: cellWrap.modelData.inCurrentMonth || cellWrap.isSelected ? 1.0 : 0.45
-                        }
+                    contentItem: Label {
+                        text: String(dayCell.modelData.day)
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: 12
+                        font.family: "monospace"
+                        font.weight: (dayCell.isSel || dayCell.isToday) ? Font.Bold : Font.Medium
+                        color: dayCell.isSel
+                               ? ThemeManager.onAccentColor
+                               : (dayCell.isToday ? ThemeManager.accentColor : ThemeManager.textPrimaryColor)
                     }
                 }
             }
         }
 
+        Rectangle {
+            Layout.fillWidth: true
+            height: 1
+            color: ThemeManager.borderColor
+        }
+
         RowLayout {
             Layout.fillWidth: true
 
-            Item { Layout.fillWidth: true }
-
             AppButton {
                 compact: true
-                variant: "tonal"
+                variant: "ghost"
                 text: "Jump to Today"
-                onClicked: {
-                    root.viewYear = BudgetController.yearOfDate(BudgetController.todayDateKey)
-                    root.viewMonth = BudgetController.monthOfDate(BudgetController.todayDateKey)
-                    root.datePicked(BudgetController.todayDateKey)
-                }
+                onClicked: root.datePicked(BudgetController.todayDateKey)
             }
+
+            Item { Layout.fillWidth: true }
         }
     }
 }

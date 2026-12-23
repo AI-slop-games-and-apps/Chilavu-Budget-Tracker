@@ -9,7 +9,7 @@ Rectangle {
     property string activeTab: "overview"
     signal tabSelected(string tab)
 
-    implicitHeight: 72
+    implicitHeight: 62
     color: ThemeManager.surfaceColor
 
     Rectangle {
@@ -45,37 +45,20 @@ Rectangle {
 
                 contentItem: Item {
                     ColumnLayout {
-                        spacing: 4
+                        spacing: 3
                         anchors.centerIn: parent
 
-                        // Material 3 64x32 stadium active indicator pill
-                        Item {
+                        Rectangle {
                             Layout.alignment: Qt.AlignHCenter
-                            width: 64
-                            height: 32
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: bottomTabBtn.isActive ? 64 : (bottomTabBtn.hovered ? 48 : 0)
-                                height: 32
-                                radius: 16
-                                color: bottomTabBtn.isActive
-                                       ? ThemeManager.accentTonalColor
-                                       : ThemeManager.surfaceSubtleColor
-                                opacity: bottomTabBtn.isActive ? 1.0 : (bottomTabBtn.hovered ? 0.7 : 0.0)
-
-                                Behavior on width {
-                                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-                                }
-                                Behavior on opacity {
-                                    NumberAnimation { duration: 150 }
-                                }
-                            }
+                            width: 52
+                            height: 28
+                            radius: 14
+                            color: bottomTabBtn.isActive ? ThemeManager.accentTonalColor : "transparent"
 
                             AppIcon {
                                 anchors.centerIn: parent
-                                width: 20
-                                height: 20
+                                width: 18
+                                height: 18
                                 iconName: bottomTabBtn.modelData.icon
                                 color: bottomTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textMutedColor
                             }
@@ -84,9 +67,8 @@ Rectangle {
                         Label {
                             Layout.alignment: Qt.AlignHCenter
                             text: bottomTabBtn.modelData.label
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             font.weight: bottomTabBtn.isActive ? Font.DemiBold : Font.Medium
-                            font.letterSpacing: 0.2
                             color: bottomTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
                         }
                     }
