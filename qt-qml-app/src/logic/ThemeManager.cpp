@@ -103,7 +103,7 @@ ThemeManager *ThemeManager::create(QQmlEngine *, QJSEngine *) {
         QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
         return s_instance;
     }
-    auto *fallback = new ThemeManager();
+    auto *fallback = new ThemeManager(nullptr);
     return fallback;
 }
 
@@ -549,7 +549,7 @@ QString ThemeManager::resolveStyle() const {
         return m_styleOverride;
     }
     const QString envStyle = qEnvironmentVariable("QT_QUICK_CONTROLS_STYLE").trimmed();
-    if (!envStyle.isEmpty()) {
+    if (!envStyle.isEmpty() && styleAvailable(envStyle)) {
         return envStyle;
     }
     if (m_desktopEnvironment == QLatin1String("cutie") && styleAvailable(QStringLiteral("Cutie"))) {

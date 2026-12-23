@@ -20,9 +20,11 @@ ColumnLayout {
             model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "BACKSPACE"]
 
             delegate: AbstractButton {
+                id: keyBtn
                 required property string modelData
                 readonly property bool isBackspace: modelData === "BACKSPACE"
 
+                padding: 0
                 Layout.fillWidth: true
                 implicitHeight: 48
                 Accessible.name: isBackspace ? "Backspace" : (modelData === "." ? "Decimal point" : modelData)
@@ -30,7 +32,7 @@ ColumnLayout {
 
                 background: Rectangle {
                     radius: 10
-                    color: parent.down
+                    color: keyBtn.down
                            ? ThemeManager.surfaceMutedColor
                            : (isBackspace ? ThemeManager.surfaceSubtleColor : ThemeManager.surfaceColor)
                     border.color: ThemeManager.borderColor

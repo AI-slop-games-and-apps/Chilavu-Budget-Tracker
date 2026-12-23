@@ -34,7 +34,8 @@ Dialog {
 
     contentItem: Flickable {
         clip: true
-        implicitHeight: Math.min(setupCol.implicitHeight + 40, Overlay.overlay ? Overlay.overlay.height - 48 : 560)
+        contentWidth: width
+        implicitHeight: Math.min(setupCol.implicitHeight + 40, root.Overlay.overlay ? root.Overlay.overlay.height - 48 : 560)
         contentHeight: setupCol.implicitHeight + 40
         boundsBehavior: Flickable.StopAtBounds
 

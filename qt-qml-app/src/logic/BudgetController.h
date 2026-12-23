@@ -93,7 +93,7 @@ class BudgetController : public QObject {
     Q_PROPERTY(double analysisMaxValue READ analysisMaxValue NOTIFY stateChanged)
 
 public:
-    explicit BudgetController(QObject *parent = nullptr);
+    explicit BudgetController(QObject *parent);
 
     static void setInstance(BudgetController *instance);
     static BudgetController *create(QQmlEngine *qmlEngine, QJSEngine *jsEngine);

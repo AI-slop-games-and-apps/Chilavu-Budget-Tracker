@@ -16,18 +16,52 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS
 
 qt_standard_project_setup(REQUIRES 6.5)
 
-qt_add_executable(chilavu-budget-tracker
+if(POLICY QTP0001)
+    qt_policy(SET QTP0001 NEW)
+endif()
+if(POLICY QTP0004)
+    qt_policy(SET QTP0004 NEW)
+endif()
+
+set(CHILAVU_QML_FILES
+    qml/Main.qml
+    qml/components/AppIcon.qml
+    qml/components/AppButton.qml
+    qml/components/AppSwitch.qml
+    qml/components/TopBar.qml
+    qml/components/MobileBottomNav.qml
+    qml/components/CategoryFilterBar.qml
+    qml/components/WeeklyBarChart.qml
+    qml/components/AnalysisLineChart.qml
+    qml/components/CalendarPicker.qml
+    qml/components/NumericKeypad.qml
+    qml/components/InitialSetupDialog.qml
+    qml/components/AddExpenseDialog.qml
+    qml/components/SettingsDialog.qml
+    qml/views/OverviewView.qml
+    qml/views/MonthView.qml
+    qml/views/AnalysisView.qml
+)
+
+# Flatten QML resource aliases into the Chilavu module root so all components
+# resolve consistently across Qt 6.5, Qt 6.8 (Debian Trixie), and Qt 6.9 (Android).
+foreach(qml_file IN LISTS CHILAVU_QML_FILES)
+    get_filename_component(qml_basename "${qml_file}" NAME)
+    set_source_files_properties("${qml_file}" PROPERTIES QT_RESOURCE_ALIAS "${qml_basename}")
+endforeach()
+
+qt_add_executable(chilavu_app
     src/main.cpp
     src/logic/BudgetLogic.cpp
     src/services/StorageService.cpp
 )
 
-target_include_directories(chilavu-budget-tracker PRIVATE
+target_include_directories(chilavu_app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/logic
     ${CMAKE_CURRENT_SOURCE_DIR}/src/services
 )
 
-qt_add_qml_module(chilavu-budget-tracker
+qt_add_qml_module(chilavu_app
     URI Chilavu
     VERSION 1.0
     SOURCES
@@ -36,26 +70,10 @@ qt_add_qml_module(chilavu-budget-tracker
         src/logic/BudgetController.h
         src/logic/BudgetController.cpp
     QML_FILES
-        qml/Main.qml
-        qml/components/AppIcon.qml
-        qml/components/AppButton.qml
-        qml/components/AppSwitch.qml
-        qml/components/TopBar.qml
-        qml/components/MobileBottomNav.qml
-        qml/components/CategoryFilterBar.qml
-        qml/components/WeeklyBarChart.qml
-        qml/components/AnalysisLineChart.qml
-        qml/components/CalendarPicker.qml
-        qml/components/NumericKeypad.qml
-        qml/components/InitialSetupDialog.qml
-        qml/components/AddExpenseDialog.qml
-        qml/components/SettingsDialog.qml
-        qml/views/OverviewView.qml
-        qml/views/MonthView.qml
-        qml/views/AnalysisView.qml
+        ${CHILAVU_QML_FILES}
 )
 
-target_link_libraries(chilavu-budget-tracker PRIVATE
+target_link_libraries(chilavu_app PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Qml
@@ -64,7 +82,7 @@ target_link_libraries(chilavu-budget-tracker PRIVATE
 )
 
 if(ANDROID)
-    set_target_properties(chilavu-budget-tracker PROPERTIES
+    set_target_properties(chilavu_app PROPERTIES
         QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
         QT_ANDROID_PACKAGE_NAME "org.chilavu.budgettracker"
         QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
@@ -73,8 +91,11 @@ if(ANDROID)
         QT_ANDROID_TARGET_SDK_VERSION 35
     )
 elseif(UNIX AND NOT APPLE)
+    set_target_properties(chilavu_app PROPERTIES
+        OUTPUT_NAME "chilavu-budget-tracker"
+    )
     include(GNUInstallDirs)
-    install(TARGETS chilavu-budget-tracker
+    install(TARGETS chilavu_app
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     )
     install(FILES packaging/org.chilavu.budgettracker.desktop
@@ -118,5 +139,10 @@ if(NOT ANDROID)
             Qt6::Test
         )
         add_test(NAME tst_theme_manager COMMAND tst_theme_manager)
+
+        add_test(NAME tst_qml_smoke COMMAND chilavu_app --smoke-test)
+        set_tests_properties(tst_qml_smoke PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        )
     endif()
 endif()

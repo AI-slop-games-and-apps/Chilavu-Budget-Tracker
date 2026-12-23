@@ -62,7 +62,7 @@ class ThemeManager : public QObject {
     Q_PROPERTY(bool restartRequired READ restartRequired NOTIFY styleSettingsChanged)
 
 public:
-    explicit ThemeManager(QObject *parent = nullptr);
+    explicit ThemeManager(QObject *parent);
     ~ThemeManager() override;
 
     static void setInstance(ThemeManager *instance);

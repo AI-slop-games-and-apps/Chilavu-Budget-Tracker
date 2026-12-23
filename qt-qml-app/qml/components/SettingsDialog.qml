@@ -53,7 +53,8 @@ Dialog {
 
     contentItem: Flickable {
         clip: true
-        implicitHeight: Math.min(settingsCol.implicitHeight + 36, Overlay.overlay ? Overlay.overlay.height - 40 : 660)
+        contentWidth: width
+        implicitHeight: Math.min(settingsCol.implicitHeight + 36, root.Overlay.overlay ? root.Overlay.overlay.height - 40 : 660)
         contentHeight: settingsCol.implicitHeight + 36
         boundsBehavior: Flickable.StopAtBounds
 
@@ -413,6 +414,8 @@ Dialog {
                     }
 
                     AbstractButton {
+                        id: sysAccentBtn
+                        padding: 0
                         Layout.fillWidth: true
                         implicitHeight: 40
                         readonly property bool isSel: ThemeManager.accentId === "system"
@@ -420,30 +423,32 @@ Dialog {
 
                         background: Rectangle {
                             radius: 10
-                            color: parent.isSel ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
-                            border.color: parent.isSel ? ThemeManager.accentColor : ThemeManager.borderColor
-                            border.width: parent.isSel ? 1.5 : 1
+                            color: sysAccentBtn.isSel ? ThemeManager.accentTonalColor : ThemeManager.surfaceSubtleColor
+                            border.color: sysAccentBtn.isSel ? ThemeManager.accentColor : ThemeManager.borderColor
+                            border.width: sysAccentBtn.isSel ? 1.5 : 1
                         }
 
-                        contentItem: RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
+                        contentItem: Item {
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
 
-                            Label {
-                                Layout.fillWidth: true
-                                text: "System accent"
-                                font.pixelSize: 13
-                                font.weight: Font.DemiBold
-                                color: ThemeManager.textPrimaryColor
-                            }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: "System accent"
+                                    font.pixelSize: 13
+                                    font.weight: Font.DemiBold
+                                    color: ThemeManager.textPrimaryColor
+                                }
 
-                            AppIcon {
-                                visible: ThemeManager.accentId === "system"
-                                iconName: "check"
-                                color: ThemeManager.accentColor
-                                width: 16
-                                height: 16
+                                AppIcon {
+                                    visible: ThemeManager.accentId === "system"
+                                    iconName: "check"
+                                    color: ThemeManager.accentColor
+                                    width: 16
+                                    height: 16
+                                }
                             }
                         }
                     }
@@ -460,6 +465,7 @@ Dialog {
                             delegate: AbstractButton {
                                 required property var modelData
                                 readonly property bool isSel: ThemeManager.accentId === modelData.id
+                                padding: 0
                                 Layout.fillWidth: true
                                 implicitHeight: 42
                                 onClicked: ThemeManager.accentId = modelData.id
@@ -471,26 +477,28 @@ Dialog {
                                     border.width: isSel ? 1.5 : 1
                                 }
 
-                                contentItem: RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 10
-                                    spacing: 8
+                                contentItem: Item {
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 10
+                                        spacing: 8
 
-                                    Rectangle {
-                                        width: 16
-                                        height: 16
-                                        radius: 8
-                                        color: modelData.swatch
-                                    }
+                                        Rectangle {
+                                            width: 16
+                                            height: 16
+                                            radius: 8
+                                            color: modelData.swatch
+                                        }
 
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: modelData.label
-                                        font.pixelSize: 12.5
-                                        font.weight: Font.DemiBold
-                                        color: ThemeManager.textPrimaryColor
-                                        elide: Text.ElideRight
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: modelData.label
+                                            font.pixelSize: 12.5
+                                            font.weight: Font.DemiBold
+                                            color: ThemeManager.textPrimaryColor
+                                            elide: Text.ElideRight
+                                        }
                                     }
                                 }
                             }

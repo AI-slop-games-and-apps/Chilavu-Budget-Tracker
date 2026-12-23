@@ -204,38 +204,42 @@ ColumnLayout {
                     ]
 
                     delegate: AbstractButton {
+                        id: catBtn
                         required property var modelData
                         readonly property color dotCol: modelData.id === "food" ? ThemeManager.foodColor
                                                       : (modelData.id === "travel" ? ThemeManager.travelColor : ThemeManager.othersColor)
 
+                        padding: 0
                         implicitHeight: 28
                         implicitWidth: catRow.implicitWidth + 8
                         onClicked: BudgetController.categoryFilter = (BudgetController.categoryFilter === modelData.id ? "all" : modelData.id)
 
                         background: Rectangle {
                             radius: 6
-                            color: parent.hovered ? ThemeManager.surfaceSubtleColor : "transparent"
+                            color: catBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent"
                         }
 
-                        contentItem: RowLayout {
-                            id: catRow
-                            anchors.centerIn: parent
-                            spacing: 6
+                        contentItem: Item {
+                            RowLayout {
+                                id: catRow
+                                anchors.centerIn: parent
+                                spacing: 6
 
-                            Rectangle { width: 8; height: 8; radius: 4; color: dotCol }
-                            Label { text: modelData.label; font.pixelSize: 12.5; color: ThemeManager.textSecondaryColor }
-                            Label {
-                                text: BudgetController.formatMoney(modelData.amount)
-                                font.pixelSize: 12.5
-                                font.weight: Font.DemiBold
-                                font.family: "monospace"
-                                color: ThemeManager.textPrimaryColor
-                            }
-                            Label {
-                                text: "(" + modelData.share + "%)"
-                                font.pixelSize: 11.5
-                                font.family: "monospace"
-                                color: ThemeManager.textMutedColor
+                                Rectangle { width: 8; height: 8; radius: 4; color: dotCol }
+                                Label { text: modelData.label; font.pixelSize: 12.5; color: ThemeManager.textSecondaryColor }
+                                Label {
+                                    text: BudgetController.formatMoney(modelData.amount)
+                                    font.pixelSize: 12.5
+                                    font.weight: Font.DemiBold
+                                    font.family: "monospace"
+                                    color: ThemeManager.textPrimaryColor
+                                }
+                                Label {
+                                    text: "(" + modelData.share + "%)"
+                                    font.pixelSize: 11.5
+                                    font.family: "monospace"
+                                    color: ThemeManager.textMutedColor
+                                }
                             }
                         }
                     }

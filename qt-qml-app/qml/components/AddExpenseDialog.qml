@@ -45,7 +45,8 @@ Dialog {
 
     contentItem: Flickable {
         clip: true
-        implicitHeight: Math.min(addCol.implicitHeight + 36, Overlay.overlay ? Overlay.overlay.height - 40 : 680)
+        contentWidth: width
+        implicitHeight: Math.min(addCol.implicitHeight + 36, root.Overlay.overlay ? root.Overlay.overlay.height - 40 : 680)
         contentHeight: addCol.implicitHeight + 36
         boundsBehavior: Flickable.StopAtBounds
 
@@ -91,6 +92,7 @@ Dialog {
                 }
 
                 AbstractButton {
+                    padding: 0
                     Layout.fillWidth: true
                     implicitHeight: 42
                     onClicked: root.showCalendar = !root.showCalendar
@@ -102,34 +104,36 @@ Dialog {
                         border.width: root.showCalendar ? 1.5 : 1
                     }
 
-                    contentItem: RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: 8
+                    contentItem: Item {
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 8
 
-                        AppIcon {
-                            iconName: "calendar"
-                            color: ThemeManager.accentColor
-                            width: 17
-                            height: 17
-                        }
+                            AppIcon {
+                                iconName: "calendar"
+                                color: ThemeManager.accentColor
+                                width: 17
+                                height: 17
+                            }
 
-                        Label {
-                            Layout.fillWidth: true
-                            text: BudgetController.formatDateLabel(root.selectedDate) +
-                                  (root.selectedDate === BudgetController.todayDateKey ? " · Today" : "")
-                            color: ThemeManager.textPrimaryColor
-                            font.pixelSize: 13.5
-                            font.weight: Font.Medium
-                            elide: Text.ElideRight
-                        }
+                            Label {
+                                Layout.fillWidth: true
+                                text: BudgetController.formatDateLabel(root.selectedDate) +
+                                      (root.selectedDate === BudgetController.todayDateKey ? " · Today" : "")
+                                color: ThemeManager.textPrimaryColor
+                                font.pixelSize: 13.5
+                                font.weight: Font.Medium
+                                elide: Text.ElideRight
+                            }
 
-                        AppIcon {
-                            iconName: "chevron-down"
-                            color: ThemeManager.textMutedColor
-                            width: 16
-                            height: 16
+                            AppIcon {
+                                iconName: "chevron-down"
+                                color: ThemeManager.textMutedColor
+                                width: 16
+                                height: 16
+                            }
                         }
                     }
                 }
@@ -241,7 +245,9 @@ Dialog {
                                 model: root.suggestions
 
                                 delegate: AbstractButton {
+                                    id: sugBtn
                                     required property var modelData
+                                    padding: 0
                                     implicitHeight: 30
                                     implicitWidth: sugRow.implicitWidth + 16
                                     onClicked: {
@@ -252,28 +258,30 @@ Dialog {
 
                                     background: Rectangle {
                                         radius: 7
-                                        color: parent.hovered ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceColor
+                                        color: sugBtn.hovered ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceColor
                                         border.color: ThemeManager.borderColor
                                         border.width: 1
                                     }
 
-                                    contentItem: RowLayout {
-                                        id: sugRow
-                                        anchors.centerIn: parent
-                                        spacing: 5
+                                    contentItem: Item {
+                                        RowLayout {
+                                            id: sugRow
+                                            anchors.centerIn: parent
+                                            spacing: 5
 
-                                        Label {
-                                            text: modelData.label
-                                            font.pixelSize: 12
-                                            font.weight: Font.Medium
-                                            color: ThemeManager.textPrimaryColor
-                                        }
+                                            Label {
+                                                text: modelData.label
+                                                font.pixelSize: 12
+                                                font.weight: Font.Medium
+                                                color: ThemeManager.textPrimaryColor
+                                            }
 
-                                        Label {
-                                            visible: modelData.source !== "category"
-                                            text: "· " + modelData.categoryLabel
-                                            font.pixelSize: 11
-                                            color: ThemeManager.textMutedColor
+                                            Label {
+                                                visible: modelData.source !== "category"
+                                                text: "· " + modelData.categoryLabel
+                                                font.pixelSize: 11
+                                                color: ThemeManager.textMutedColor
+                                            }
                                         }
                                     }
                                 }

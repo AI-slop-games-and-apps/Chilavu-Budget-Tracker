@@ -21,8 +21,11 @@ cmake --build "${BUILD_DIR}" --parallel
 
 # Run Qt unit tests headlessly before packing
 if [ -f "${BUILD_DIR}/CTestTestfile.cmake" ]; then
-  echo "Running C++ / Qt unit tests..."
+  echo "Running C++ / Qt unit tests and QML smoke test..."
   QT_QPA_PLATFORM=offscreen ctest --test-dir "${BUILD_DIR}" --output-on-failure
+else
+  echo "Running headless QML startup smoke test..."
+  QT_QPA_PLATFORM=offscreen "${BUILD_DIR}/${PKG_NAME}" --smoke-test
 fi
 
 rm -rf "${STAGE_DIR}"
@@ -42,7 +45,7 @@ Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_SIZE}
 Maintainer: Chilavu Contributors <maintainers@chilavu.org>
-Depends: libc6, libstdc++6, libqt6core6t64 | libqt6core6, libqt6gui6t64 | libqt6gui6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtquick-window
+Depends: libc6, libstdc++6, libqt6core6t64 | libqt6core6, libqt6gui6t64 | libqt6gui6, libqt6qml6, libqt6quick6, libqt6quickcontrols2-6, qml6-module-qtqml, qml6-module-qtqml-models, qml6-module-qtqml-workerscript, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-effects, qml6-module-qtquick-layouts, qml6-module-qtquick-shapes, qml6-module-qtquick-templates, qml6-module-qtquick-window
 Description: Personal expense tracker with charts and spending limits
  Chilavu Budget Tracker is an offline-first personal expense tracker with
  daily, weekly, and monthly spending limits, category filtering, interactive

@@ -38,7 +38,7 @@ BudgetController *BudgetController::create(QQmlEngine *, QJSEngine *) {
         QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
         return s_instance;
     }
-    return new BudgetController();
+    return new BudgetController(nullptr);
 }
 
 bool BudgetController::isCurrentAnalysisPeriod() const {

@@ -117,6 +117,7 @@ Rectangle {
                                                          : (modelData.key === "food" ? ThemeManager.foodColor
                                                          : (modelData.key === "travel" ? ThemeManager.travelColor : ThemeManager.othersColor))
 
+                        padding: 0
                         implicitHeight: 32
                         implicitWidth: toggleRow.implicitWidth + 18
                         opacity: isOn ? 1.0 : 0.5
@@ -129,23 +130,25 @@ Rectangle {
                             border.width: 1
                         }
 
-                        contentItem: RowLayout {
-                            id: toggleRow
-                            anchors.centerIn: parent
-                            spacing: 6
+                        contentItem: Item {
+                            RowLayout {
+                                id: toggleRow
+                                anchors.centerIn: parent
+                                spacing: 6
 
-                            Rectangle {
-                                width: 12
-                                height: 3
-                                radius: 1.5
-                                color: lineColor
-                            }
+                                Rectangle {
+                                    width: 12
+                                    height: 3
+                                    radius: 1.5
+                                    color: lineColor
+                                }
 
-                            Label {
-                                text: modelData.label
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: isOn ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor
+                                Label {
+                                    text: modelData.label
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: isOn ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor
+                                }
                             }
                         }
                     }

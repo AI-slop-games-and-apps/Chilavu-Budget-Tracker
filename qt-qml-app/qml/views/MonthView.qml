@@ -364,6 +364,8 @@ ColumnLayout {
                     }
 
                     AbstractButton {
+                        id: dayRowBtn
+                        padding: 0
                         Layout.fillWidth: true
                         implicitHeight: 44
                         onClicked: {
@@ -373,43 +375,45 @@ ColumnLayout {
 
                         background: Rectangle {
                             color: isExpanded ? ThemeManager.surfaceSubtleColor
-                                   : (parent.hovered && modelData.count > 0 ? ThemeManager.surfaceMutedColor : "transparent")
+                                   : (dayRowBtn.hovered && modelData.count > 0 ? ThemeManager.surfaceMutedColor : "transparent")
                         }
 
-                        contentItem: RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 8
+                        contentItem: Item {
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                spacing: 8
 
-                            Label {
-                                Layout.fillWidth: true
-                                text: modelData.weekdayShort + ", " + modelData.shortDate + (isToday ? " · Today" : "")
-                                font.pixelSize: 13.5
-                                font.weight: (isToday || modelData.count > 0) ? Font.Medium : Font.Normal
-                                color: isToday ? ThemeManager.accentColor
-                                       : (modelData.count > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
-                                elide: Text.ElideRight
-                            }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.weekdayShort + ", " + modelData.shortDate + (isToday ? " · Today" : "")
+                                    font.pixelSize: 13.5
+                                    font.weight: (isToday || modelData.count > 0) ? Font.Medium : Font.Normal
+                                    color: isToday ? ThemeManager.accentColor
+                                           : (modelData.count > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
+                                    elide: Text.ElideRight
+                                }
 
-                            Label {
-                                Layout.preferredWidth: 70
-                                horizontalAlignment: Text.AlignRight
-                                text: modelData.count > 0 ? String(modelData.count) : "—"
-                                font.pixelSize: 12.5
-                                font.family: "monospace"
-                                color: ThemeManager.textMutedColor
-                            }
+                                Label {
+                                    Layout.preferredWidth: 70
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.count > 0 ? String(modelData.count) : "—"
+                                    font.pixelSize: 12.5
+                                    font.family: "monospace"
+                                    color: ThemeManager.textMutedColor
+                                }
 
-                            Label {
-                                Layout.preferredWidth: 116
-                                horizontalAlignment: Text.AlignRight
-                                text: modelData.total > 0 ? BudgetController.formatMoney(modelData.total) : "—"
-                                font.pixelSize: 13.5
-                                font.weight: modelData.total > 0 ? Font.DemiBold : Font.Normal
-                                font.family: "monospace"
-                                color: modelData.overLimit ? ThemeManager.dangerColor
-                                       : (modelData.total > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
+                                Label {
+                                    Layout.preferredWidth: 116
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.total > 0 ? BudgetController.formatMoney(modelData.total) : "—"
+                                    font.pixelSize: 13.5
+                                    font.weight: modelData.total > 0 ? Font.DemiBold : Font.Normal
+                                    font.family: "monospace"
+                                    color: modelData.overLimit ? ThemeManager.dangerColor
+                                           : (modelData.total > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
+                                }
                             }
                         }
                     }
@@ -488,6 +492,8 @@ ColumnLayout {
                     }
 
                     AbstractButton {
+                        id: weekRowBtn
+                        padding: 0
                         Layout.fillWidth: true
                         implicitHeight: 50
                         onClicked: {
@@ -497,53 +503,55 @@ ColumnLayout {
 
                         background: Rectangle {
                             color: isExpanded ? ThemeManager.surfaceSubtleColor
-                                   : (parent.hovered && modelData.count > 0 ? ThemeManager.surfaceMutedColor : "transparent")
+                                   : (weekRowBtn.hovered && modelData.count > 0 ? ThemeManager.surfaceMutedColor : "transparent")
                         }
 
-                        contentItem: RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 8
+                        contentItem: Item {
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                spacing: 8
 
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 1
-
-                                Label {
-                                    text: modelData.label + " · " + modelData.rangeLabel
-                                    font.pixelSize: 13.5
-                                    font.weight: Font.DemiBold
-                                    color: ThemeManager.textPrimaryColor
-                                    elide: Text.ElideRight
+                                ColumnLayout {
                                     Layout.fillWidth: true
+                                    spacing: 1
+
+                                    Label {
+                                        text: modelData.label + " · " + modelData.rangeLabel
+                                        font.pixelSize: 13.5
+                                        font.weight: Font.DemiBold
+                                        color: ThemeManager.textPrimaryColor
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+
+                                    Label {
+                                        text: modelData.percentOfLimit + "% of weekly limit" + (modelData.overLimit ? " · Over limit" : "")
+                                        font.pixelSize: 11.5
+                                        color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textMutedColor
+                                    }
                                 }
 
                                 Label {
-                                    text: modelData.percentOfLimit + "% of weekly limit" + (modelData.overLimit ? " · Over limit" : "")
-                                    font.pixelSize: 11.5
-                                    color: modelData.overLimit ? ThemeManager.dangerColor : ThemeManager.textMutedColor
+                                    Layout.preferredWidth: 70
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.count > 0 ? String(modelData.count) : "—"
+                                    font.pixelSize: 12.5
+                                    font.family: "monospace"
+                                    color: ThemeManager.textMutedColor
                                 }
-                            }
 
-                            Label {
-                                Layout.preferredWidth: 70
-                                horizontalAlignment: Text.AlignRight
-                                text: modelData.count > 0 ? String(modelData.count) : "—"
-                                font.pixelSize: 12.5
-                                font.family: "monospace"
-                                color: ThemeManager.textMutedColor
-                            }
-
-                            Label {
-                                Layout.preferredWidth: 116
-                                horizontalAlignment: Text.AlignRight
-                                text: modelData.total > 0 ? BudgetController.formatMoney(modelData.total) : "—"
-                                font.pixelSize: 14
-                                font.weight: Font.Bold
-                                font.family: "monospace"
-                                color: modelData.overLimit ? ThemeManager.dangerColor
-                                       : (modelData.total > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
+                                Label {
+                                    Layout.preferredWidth: 116
+                                    horizontalAlignment: Text.AlignRight
+                                    text: modelData.total > 0 ? BudgetController.formatMoney(modelData.total) : "—"
+                                    font.pixelSize: 14
+                                    font.weight: Font.Bold
+                                    font.family: "monospace"
+                                    color: modelData.overLimit ? ThemeManager.dangerColor
+                                           : (modelData.total > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor)
+                                }
                             }
                         }
                     }

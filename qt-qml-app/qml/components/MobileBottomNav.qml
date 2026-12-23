@@ -35,38 +35,41 @@ Rectangle {
                 required property var modelData
                 readonly property bool isActive: root.activeTab === modelData.id
 
+                padding: 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 onClicked: root.tabSelected(modelData.id)
 
                 background: Item {}
 
-                contentItem: ColumnLayout {
-                    spacing: 3
-                    anchors.centerIn: parent
+                contentItem: Item {
+                    ColumnLayout {
+                        spacing: 3
+                        anchors.centerIn: parent
 
-                    Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 52
-                        height: 28
-                        radius: 14
-                        color: isActive ? ThemeManager.accentTonalColor : "transparent"
+                        Rectangle {
+                            Layout.alignment: Qt.AlignHCenter
+                            width: 52
+                            height: 28
+                            radius: 14
+                            color: isActive ? ThemeManager.accentTonalColor : "transparent"
 
-                        AppIcon {
-                            anchors.centerIn: parent
-                            width: 18
-                            height: 18
-                            iconName: modelData.icon
-                            color: isActive ? ThemeManager.accentColor : ThemeManager.textMutedColor
+                            AppIcon {
+                                anchors.centerIn: parent
+                                width: 18
+                                height: 18
+                                iconName: modelData.icon
+                                color: isActive ? ThemeManager.accentColor : ThemeManager.textMutedColor
+                            }
                         }
-                    }
 
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: modelData.label
-                        font.pixelSize: 11
-                        font.weight: isActive ? Font.DemiBold : Font.Medium
-                        color: isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                        Label {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: modelData.label
+                            font.pixelSize: 11
+                            font.weight: isActive ? Font.DemiBold : Font.Medium
+                            color: isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                        }
                     }
                 }
             }

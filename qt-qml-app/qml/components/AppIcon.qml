@@ -71,7 +71,17 @@ Canvas {
             ctx.fillRect(15, 10, 3, 8)
         } else if (iconName === "calendar") {
             ctx.beginPath()
-            ctx.roundedRect(3, 5, 18, 16, 2.5, 2.5)
+            var rx = 3, ry = 5, rw = 18, rh = 16, rr = 2.5
+            ctx.moveTo(rx + rr, ry)
+            ctx.lineTo(rx + rw - rr, ry)
+            ctx.arcTo(rx + rw, ry, rx + rw, ry + rr, rr)
+            ctx.lineTo(rx + rw, ry + rh - rr)
+            ctx.arcTo(rx + rw, ry + rh, rx + rw - rr, ry + rh, rr)
+            ctx.lineTo(rx + rr, ry + rh)
+            ctx.arcTo(rx, ry + rh, rx, ry + rh - rr, rr)
+            ctx.lineTo(rx, ry + rr)
+            ctx.arcTo(rx, ry, rx + rr, ry, rr)
+            ctx.closePath()
             ctx.moveTo(3, 10); ctx.lineTo(21, 10)
             ctx.moveTo(8, 3); ctx.lineTo(8, 7)
             ctx.moveTo(16, 3); ctx.lineTo(16, 7)
