@@ -6,22 +6,23 @@ import Chilavu
 ColumnLayout {
     id: root
 
-    spacing: 16
+    spacing: 18
 
-    // Top bar: Title + Week/Month Switch + Period Stepper
+    // Top bar: Title + Material 3 Week/Month Segmented Switch + Period Stepper
     Flow {
         Layout.fillWidth: true
         spacing: 12
 
         ColumnLayout {
-            width: Math.max(200, root.width - 420)
-            spacing: 2
+            width: Math.max(200, root.width - 440)
+            spacing: 3
 
             Label {
                 text: "Spending Analysis"
                 color: ThemeManager.textPrimaryColor
-                font.pixelSize: 22
-                font.weight: Font.Bold
+                font.pixelSize: 24
+                font.weight: Font.DemiBold
+                font.letterSpacing: -0.3
             }
 
             Label {
@@ -31,54 +32,100 @@ ColumnLayout {
             }
         }
 
-        // Top Week / Month toggle
+        // Top Material 3 Outlined Segmented Week / Month toggle
         Rectangle {
             implicitHeight: 40
-            implicitWidth: periodSwitchRow.implicitWidth + 8
-            radius: 10
-            color: ThemeManager.surfaceSubtleColor
-            border.color: ThemeManager.borderColor
+            implicitWidth: periodSwitchRow.implicitWidth
+            radius: 20
+            color: ThemeManager.surfaceColor
+            border.color: ThemeManager.borderStrongColor
             border.width: 1
+            clip: true
 
             RowLayout {
                 id: periodSwitchRow
                 anchors.fill: parent
-                anchors.margins: 4
-                spacing: 4
+                spacing: 0
 
                 AbstractButton {
+                    id: weekPeriodBtn
+                    readonly property bool isSel: BudgetController.analysisPeriod === "week"
+                    padding: 0
                     Layout.fillHeight: true
-                    implicitWidth: 76
+                    implicitWidth: weekPeriodRow.implicitWidth + 32
                     onClicked: BudgetController.analysisPeriod = "week"
+
                     background: Rectangle {
-                        radius: 7
-                        color: BudgetController.analysisPeriod === "week" ? ThemeManager.accentColor : "transparent"
+                        color: weekPeriodBtn.isSel
+                               ? ThemeManager.accentTonalColor
+                               : (weekPeriodBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
                     }
-                    contentItem: Label {
-                        text: "Week"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                        color: BudgetController.analysisPeriod === "week" ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+
+                    contentItem: Item {
+                        RowLayout {
+                            id: weekPeriodRow
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            AppIcon {
+                                visible: weekPeriodBtn.isSel
+                                width: 14
+                                height: 14
+                                iconName: "check"
+                                color: ThemeManager.accentColor
+                            }
+
+                            Label {
+                                text: "Week"
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                                color: weekPeriodBtn.isSel ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                            }
+                        }
                     }
                 }
 
-                AbstractButton {
+                Rectangle {
                     Layout.fillHeight: true
-                    implicitWidth: 78
+                    width: 1
+                    color: ThemeManager.borderStrongColor
+                }
+
+                AbstractButton {
+                    id: monthPeriodBtn
+                    readonly property bool isSel: BudgetController.analysisPeriod === "month"
+                    padding: 0
+                    Layout.fillHeight: true
+                    implicitWidth: monthPeriodRow.implicitWidth + 32
                     onClicked: BudgetController.analysisPeriod = "month"
+
                     background: Rectangle {
-                        radius: 7
-                        color: BudgetController.analysisPeriod === "month" ? ThemeManager.accentColor : "transparent"
+                        color: monthPeriodBtn.isSel
+                               ? ThemeManager.accentTonalColor
+                               : (monthPeriodBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
                     }
-                    contentItem: Label {
-                        text: "Month"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        font.pixelSize: 13
-                        font.weight: Font.DemiBold
-                        color: BudgetController.analysisPeriod === "month" ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+
+                    contentItem: Item {
+                        RowLayout {
+                            id: monthPeriodRow
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            AppIcon {
+                                visible: monthPeriodBtn.isSel
+                                width: 14
+                                height: 14
+                                iconName: "check"
+                                color: ThemeManager.accentColor
+                            }
+
+                            Label {
+                                text: "Month"
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                                color: monthPeriodBtn.isSel ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                            }
+                        }
                     }
                 }
             }
@@ -89,6 +136,7 @@ ColumnLayout {
 
             AppButton {
                 compact: true
+                variant: "secondary"
                 iconName: "chevron-left"
                 Accessible.name: "Previous period"
                 onClicked: BudgetController.stepAnalysisPeriod(-1)
@@ -96,6 +144,7 @@ ColumnLayout {
 
             AppButton {
                 compact: true
+                variant: "tonal"
                 text: BudgetController.analysisPeriod === "week" ? "This Week" : "This Month"
                 enabled: !BudgetController.isCurrentAnalysisPeriod
                 onClicked: BudgetController.resetAnalysisPeriod()
@@ -103,6 +152,7 @@ ColumnLayout {
 
             AppButton {
                 compact: true
+                variant: "secondary"
                 iconName: "chevron-right"
                 Accessible.name: "Next period"
                 onClicked: BudgetController.stepAnalysisPeriod(1)
@@ -115,7 +165,7 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    // Period Summary KPIs
+    // Period Summary KPIs (Material 3 cards)
     GridLayout {
         Layout.fillWidth: true
         columns: root.width < 580 ? 1 : 3
@@ -124,27 +174,28 @@ ColumnLayout {
 
         Rectangle {
             Layout.fillWidth: true
-            radius: 14
+            radius: 18
             color: ThemeManager.surfaceColor
             border.color: ThemeManager.borderColor
             border.width: 1
-            implicitHeight: a1.implicitHeight + 28
+            implicitHeight: a1.implicitHeight + 32
 
             ColumnLayout {
                 id: a1
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 3
+                anchors.margins: 16
+                spacing: 4
                 Label {
                     text: BudgetController.analysisPeriod === "week" ? "Week Total" : "Month Total"
                     font.pixelSize: 12
+                    font.weight: Font.Medium
                     color: ThemeManager.textMutedColor
                 }
                 Label {
                     text: BudgetController.formatMoney(BudgetController.analysisTotal)
-                    font.pixelSize: 20
+                    font.pixelSize: 22
                     font.weight: Font.Bold
-                    font.family: "monospace"
+                    font.letterSpacing: -0.3
                     color: ThemeManager.textPrimaryColor
                 }
                 Label {
@@ -159,23 +210,23 @@ ColumnLayout {
 
         Rectangle {
             Layout.fillWidth: true
-            radius: 14
+            radius: 18
             color: ThemeManager.surfaceColor
             border.color: ThemeManager.borderColor
             border.width: 1
-            implicitHeight: a2.implicitHeight + 28
+            implicitHeight: a2.implicitHeight + 32
 
             ColumnLayout {
                 id: a2
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 3
-                Label { text: "Daily Average"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
+                anchors.margins: 16
+                spacing: 4
+                Label { text: "Daily Average"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
                 Label {
                     text: BudgetController.formatMoney(BudgetController.analysisDailyAvg)
-                    font.pixelSize: 20
+                    font.pixelSize: 22
                     font.weight: Font.Bold
-                    font.family: "monospace"
+                    font.letterSpacing: -0.3
                     color: ThemeManager.textPrimaryColor
                 }
                 Label {
@@ -188,23 +239,23 @@ ColumnLayout {
 
         Rectangle {
             Layout.fillWidth: true
-            radius: 14
+            radius: 18
             color: ThemeManager.surfaceColor
             border.color: ThemeManager.borderColor
             border.width: 1
-            implicitHeight: a3.implicitHeight + 28
+            implicitHeight: a3.implicitHeight + 32
 
             ColumnLayout {
                 id: a3
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 3
-                Label { text: "Peak Spending Day"; font.pixelSize: 12; color: ThemeManager.textMutedColor }
+                anchors.margins: 16
+                spacing: 4
+                Label { text: "Peak Spending Day"; font.pixelSize: 12; font.weight: Font.Medium; color: ThemeManager.textMutedColor }
                 Label {
                     text: BudgetController.formatMoney(BudgetController.analysisPeakAmount)
-                    font.pixelSize: 20
+                    font.pixelSize: 22
                     font.weight: Font.Bold
-                    font.family: "monospace"
+                    font.letterSpacing: -0.3
                     color: ThemeManager.textPrimaryColor
                 }
                 Label {
@@ -219,40 +270,41 @@ ColumnLayout {
     // Category Breakdown Comparison Table
     Rectangle {
         Layout.fillWidth: true
-        radius: 16
+        radius: 20
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
-        implicitHeight: compCol.implicitHeight + 32
+        implicitHeight: compCol.implicitHeight + 40
 
         ColumnLayout {
             id: compCol
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 10
+            anchors.margins: 20
+            spacing: 12
 
             Label {
                 text: "Category Comparison"
-                font.pixelSize: 15
-                font.weight: Font.Bold
+                font.pixelSize: 17
+                font.weight: Font.DemiBold
+                font.letterSpacing: -0.2
                 color: ThemeManager.textPrimaryColor
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 30
-                radius: 8
+                height: 36
+                radius: 10
                 color: ThemeManager.surfaceSubtleColor
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
 
                     Label { Layout.fillWidth: true; text: "Series"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 54; horizontalAlignment: Text.AlignRight; text: "Share"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; text: "Daily Avg"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
-                    Label { Layout.preferredWidth: 106; horizontalAlignment: Text.AlignRight; text: "Total"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 56; horizontalAlignment: Text.AlignRight; text: "Share"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 100; horizontalAlignment: Text.AlignRight; text: "Daily Avg"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
+                    Label { Layout.preferredWidth: 112; horizontalAlignment: Text.AlignRight; text: "Total"; font.pixelSize: 12; font.weight: Font.DemiBold; color: ThemeManager.textMutedColor }
                 }
             }
 
@@ -283,16 +335,16 @@ ColumnLayout {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        Layout.rightMargin: 12
-                        Layout.topMargin: 10
-                        Layout.bottomMargin: 10
+                        Layout.leftMargin: 14
+                        Layout.rightMargin: 14
+                        Layout.topMargin: 12
+                        Layout.bottomMargin: 12
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: 10
 
-                            Rectangle { width: 12; height: 3; radius: 1.5; color: lineCol }
+                            Rectangle { width: 14; height: 3; radius: 2; color: lineCol }
                             Label {
                                 text: modelData.label
                                 font.pixelSize: 14
@@ -302,30 +354,27 @@ ColumnLayout {
                         }
 
                         Label {
-                            Layout.preferredWidth: 54
+                            Layout.preferredWidth: 56
                             horizontalAlignment: Text.AlignRight
                             text: modelData.share + "%"
                             font.pixelSize: 13
-                            font.family: "monospace"
                             color: ThemeManager.textSecondaryColor
                         }
 
                         Label {
-                            Layout.preferredWidth: 96
+                            Layout.preferredWidth: 100
                             horizontalAlignment: Text.AlignRight
                             text: BudgetController.formatMoney(modelData.avg)
                             font.pixelSize: 13
-                            font.family: "monospace"
                             color: ThemeManager.textSecondaryColor
                         }
 
                         Label {
-                            Layout.preferredWidth: 106
+                            Layout.preferredWidth: 112
                             horizontalAlignment: Text.AlignRight
                             text: BudgetController.formatMoney(modelData.total)
                             font.pixelSize: 14
                             font.weight: modelData.key === "total" ? Font.Bold : Font.DemiBold
-                            font.family: "monospace"
                             color: ThemeManager.textPrimaryColor
                         }
                     }

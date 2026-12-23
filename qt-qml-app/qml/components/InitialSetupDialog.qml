@@ -9,7 +9,7 @@ Dialog {
     modal: true
     closePolicy: Popup.NoAutoClose
     anchors.centerIn: Overlay.overlay
-    width: Math.min(440, Overlay.overlay ? Overlay.overlay.width - 28 : 420)
+    width: Math.min(460, Overlay.overlay ? Overlay.overlay.width - 28 : 430)
     padding: 0
 
     property string errorText: ""
@@ -22,21 +22,21 @@ Dialog {
     }
 
     background: Rectangle {
-        radius: 18
+        radius: 28
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
     }
 
     Overlay.modal: Rectangle {
-        color: Qt.rgba(0, 0, 0, 0.52)
+        color: Qt.rgba(0, 0, 0, 0.48)
     }
 
     contentItem: Flickable {
         clip: true
         contentWidth: width
-        implicitHeight: Math.min(setupCol.implicitHeight + 40, root.Overlay.overlay ? root.Overlay.overlay.height - 48 : 560)
-        contentHeight: setupCol.implicitHeight + 40
+        implicitHeight: Math.min(setupCol.implicitHeight + 48, root.Overlay.overlay ? root.Overlay.overlay.height - 48 : 580)
+        contentHeight: setupCol.implicitHeight + 48
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
@@ -44,42 +44,43 @@ Dialog {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 20
-            spacing: 14
+            anchors.margins: 24
+            spacing: 16
 
             RowLayout {
-                spacing: 10
+                spacing: 14
 
                 Rectangle {
-                    width: 34
-                    height: 34
-                    radius: 9
+                    width: 44
+                    height: 44
+                    radius: 14
                     color: ThemeManager.accentColor
 
                     AppIcon {
                         anchors.centerIn: parent
-                        width: 20
-                        height: 20
+                        width: 24
+                        height: 24
                         iconName: "logo"
                         color: ThemeManager.onAccentColor
                     }
                 }
 
                 ColumnLayout {
-                    spacing: 2
+                    spacing: 4
                     Layout.fillWidth: true
 
                     Label {
-                        text: "Welcome to Chilavu Budget Tracker"
+                        text: "Welcome to Chilavu"
                         color: ThemeManager.textPrimaryColor
-                        font.pixelSize: 16
-                        font.weight: Font.Bold
+                        font.pixelSize: 20
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: -0.2
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
 
                     Label {
-                        text: "Set your daily, weekly, and monthly spending limits. You can update them anytime in Settings."
+                        text: "Set your daily, weekly, and monthly spending limits. You can adjust them anytime in Settings."
                         color: ThemeManager.textSecondaryColor
                         font.pixelSize: 13
                         wrapMode: Text.WordWrap
@@ -91,25 +92,31 @@ Dialog {
             // Daily limit
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 5
+                spacing: 6
 
                 Label {
                     text: "Daily Spending Limit (" + BudgetController.currency + ")"
-                    color: ThemeManager.textPrimaryColor
-                    font.pixelSize: 13
+                    color: ThemeManager.textSecondaryColor
+                    font.pixelSize: 12
                     font.weight: Font.DemiBold
+                    font.letterSpacing: 0.2
                 }
 
                 TextField {
                     id: dailyField
                     Layout.fillWidth: true
+                    implicitHeight: 48
+                    leftPadding: 14
+                    rightPadding: 14
+                    verticalAlignment: TextInput.AlignVCenter
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                     color: ThemeManager.textPrimaryColor
+                    placeholderTextColor: ThemeManager.textMutedColor
                     placeholderText: "150"
-                    font.family: "monospace"
-                    font.pixelSize: 15
+                    font.pixelSize: 16
+                    font.weight: Font.Medium
                     background: Rectangle {
-                        radius: 10
+                        radius: 12
                         color: ThemeManager.surfaceSubtleColor
                         border.color: dailyField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
                         border.width: dailyField.activeFocus ? 2 : 1
@@ -120,25 +127,31 @@ Dialog {
             // Weekly limit
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 5
+                spacing: 6
 
                 Label {
                     text: "Weekly Spending Limit (" + BudgetController.currency + ")"
-                    color: ThemeManager.textPrimaryColor
-                    font.pixelSize: 13
+                    color: ThemeManager.textSecondaryColor
+                    font.pixelSize: 12
                     font.weight: Font.DemiBold
+                    font.letterSpacing: 0.2
                 }
 
                 TextField {
                     id: weeklyField
                     Layout.fillWidth: true
+                    implicitHeight: 48
+                    leftPadding: 14
+                    rightPadding: 14
+                    verticalAlignment: TextInput.AlignVCenter
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                     color: ThemeManager.textPrimaryColor
+                    placeholderTextColor: ThemeManager.textMutedColor
                     placeholderText: "900"
-                    font.family: "monospace"
-                    font.pixelSize: 15
+                    font.pixelSize: 16
+                    font.weight: Font.Medium
                     background: Rectangle {
-                        radius: 10
+                        radius: 12
                         color: ThemeManager.surfaceSubtleColor
                         border.color: weeklyField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
                         border.width: weeklyField.activeFocus ? 2 : 1
@@ -149,25 +162,31 @@ Dialog {
             // Monthly limit
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 5
+                spacing: 6
 
                 Label {
                     text: "Monthly Spending Limit (" + BudgetController.currency + ")"
-                    color: ThemeManager.textPrimaryColor
-                    font.pixelSize: 13
+                    color: ThemeManager.textSecondaryColor
+                    font.pixelSize: 12
                     font.weight: Font.DemiBold
+                    font.letterSpacing: 0.2
                 }
 
                 TextField {
                     id: monthlyField
                     Layout.fillWidth: true
+                    implicitHeight: 48
+                    leftPadding: 14
+                    rightPadding: 14
+                    verticalAlignment: TextInput.AlignVCenter
                     inputMethodHints: Qt.ImhFormattedNumbersOnly
                     color: ThemeManager.textPrimaryColor
+                    placeholderTextColor: ThemeManager.textMutedColor
                     placeholderText: "3500"
-                    font.family: "monospace"
-                    font.pixelSize: 15
+                    font.pixelSize: 16
+                    font.weight: Font.Medium
                     background: Rectangle {
-                        radius: 10
+                        radius: 12
                         color: ThemeManager.surfaceSubtleColor
                         border.color: monthlyField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
                         border.width: monthlyField.activeFocus ? 2 : 1
@@ -187,6 +206,7 @@ Dialog {
 
             AppButton {
                 Layout.fillWidth: true
+                implicitHeight: 46
                 variant: "primary"
                 text: "Save Limits & Start Tracking"
                 onClicked: {

@@ -147,6 +147,10 @@ Canvas {
             ctx.beginPath()
             ctx.moveTo(6, 9); ctx.lineTo(12, 15); ctx.lineTo(18, 9)
             ctx.stroke()
+        } else if (iconName === "chevron-up") {
+            ctx.beginPath()
+            ctx.moveTo(6, 15); ctx.lineTo(12, 9); ctx.lineTo(18, 15)
+            ctx.stroke()
         } else if (iconName === "back") {
             ctx.beginPath()
             ctx.moveTo(19, 12); ctx.lineTo(5, 12)

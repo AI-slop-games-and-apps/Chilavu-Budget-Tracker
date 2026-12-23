@@ -205,6 +205,10 @@ QString BudgetController::exportCsv() {
     return m_storage.exportCsvToDevice(m_state.expenses, m_state.currency, m_todayDateKey);
 }
 
+QString BudgetController::exportXlsx() {
+    return m_storage.exportXlsxToDevice(m_state.expenses, m_state.currency, m_state.limits, m_todayDateKey);
+}
+
 void BudgetController::stepWeek(int delta) {
     setWeekOffset(m_weekOffset + delta);
 }

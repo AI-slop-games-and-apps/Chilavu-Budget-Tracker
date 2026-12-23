@@ -17,11 +17,11 @@ Rectangle {
     property bool showOthers: true
     property string activeDate: ""
 
-    radius: 16
+    radius: 20
     color: ThemeManager.surfaceColor
     border.color: ThemeManager.borderColor
     border.width: 1
-    implicitHeight: chartCol.implicitHeight + 36
+    implicitHeight: chartCol.implicitHeight + 40
 
     readonly property var activePointObj: {
         var pts = root.points || []
@@ -69,23 +69,24 @@ Rectangle {
     ColumnLayout {
         id: chartCol
         anchors.fill: parent
-        anchors.margins: 18
-        spacing: 12
+        anchors.margins: 20
+        spacing: 14
 
-        // Header + Series Toggle Buttons
+        // Header + Material 3 Filter Chips for Series Toggles
         Flow {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 12
 
             ColumnLayout {
-                width: Math.max(200, chartCol.width - 310)
-                spacing: 3
+                width: Math.max(200, chartCol.width - 340)
+                spacing: 4
 
                 Label {
                     text: "Total & Category Spending Trends"
                     color: ThemeManager.textPrimaryColor
-                    font.pixelSize: 16
-                    font.weight: Font.Bold
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: -0.2
                 }
 
                 Label {
@@ -98,7 +99,7 @@ Rectangle {
             }
 
             Flow {
-                spacing: 6
+                spacing: 8
 
                 Repeater {
                     model: [
@@ -109,6 +110,7 @@ Rectangle {
                     ]
 
                     delegate: AbstractButton {
+                        id: seriesChipBtn
                         required property var modelData
                         readonly property bool isOn: modelData.key === "total" ? root.showTotal
                                                    : (modelData.key === "food" ? root.showFood
@@ -118,15 +120,17 @@ Rectangle {
                                                          : (modelData.key === "travel" ? ThemeManager.travelColor : ThemeManager.othersColor))
 
                         padding: 0
-                        implicitHeight: 32
-                        implicitWidth: toggleRow.implicitWidth + 18
-                        opacity: isOn ? 1.0 : 0.5
+                        implicitHeight: 34
+                        implicitWidth: toggleRow.implicitWidth + 22
+                        opacity: isOn ? 1.0 : 0.58
                         onClicked: root.toggleSeries(modelData.key)
 
                         background: Rectangle {
                             radius: 8
-                            color: isOn ? ThemeManager.surfaceSubtleColor : "transparent"
-                            border.color: isOn ? ThemeManager.borderStrongColor : ThemeManager.borderColor
+                            color: seriesChipBtn.isOn
+                                   ? ThemeManager.accentTonalColor
+                                   : (seriesChipBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
+                            border.color: seriesChipBtn.isOn ? ThemeManager.accentBorderColor : ThemeManager.borderStrongColor
                             border.width: 1
                         }
 
@@ -139,15 +143,15 @@ Rectangle {
                                 Rectangle {
                                     width: 12
                                     height: 3
-                                    radius: 1.5
-                                    color: lineColor
+                                    radius: 2
+                                    color: seriesChipBtn.lineColor
                                 }
 
                                 Label {
-                                    text: modelData.label
+                                    text: seriesChipBtn.modelData.label
                                     font.pixelSize: 12
                                     font.weight: Font.DemiBold
-                                    color: isOn ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor
+                                    color: seriesChipBtn.isOn ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor
                                 }
                             }
                         }
@@ -156,20 +160,22 @@ Rectangle {
             }
         }
 
-        // Inline inspected day readout
+        // Inline inspected day readout in subtle Material tonal bar
         Rectangle {
             visible: root.activePointObj !== null
             Layout.fillWidth: true
-            implicitHeight: readoutFlow.implicitHeight + 16
-            color: "transparent"
-
-            Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: ThemeManager.borderColor }
-            Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: ThemeManager.borderColor }
+            implicitHeight: readoutFlow.implicitHeight + 20
+            radius: 12
+            color: ThemeManager.surfaceSubtleColor
+            border.color: ThemeManager.borderColor
+            border.width: 1
 
             Flow {
                 id: readoutFlow
                 anchors.left: parent.left
                 anchors.right: parent.right
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 14
 
@@ -197,12 +203,11 @@ Rectangle {
                                                         : (modelData.key === "travel" ? ThemeManager.travelColor : ThemeManager.othersColor))
                         spacing: 5
 
-                        Rectangle { width: 7; height: 7; radius: 3.5; color: dotColor }
+                        Rectangle { width: 8; height: 8; radius: 4; color: dotColor }
                         Label { text: modelData.label; font.pixelSize: 12; color: ThemeManager.textSecondaryColor }
                         Label {
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
-                            font.family: "monospace"
                             color: ThemeManager.textPrimaryColor
                             text: root.activePointObj ? BudgetController.formatMoney(root.activePointObj[modelData.key]) : ""
                         }
@@ -214,7 +219,7 @@ Rectangle {
         // Responsive Unified Multi-Line Graph Canvas
         Item {
             Layout.fillWidth: true
-            implicitHeight: width < 460 ? 250 : 296
+            implicitHeight: width < 460 ? 256 : 302
 
             Canvas {
                 id: lineCanvas
@@ -224,7 +229,7 @@ Rectangle {
                 property real leftPad: width < 460 ? 36 : 52
                 property real rightPad: width < 460 ? 10 : 18
                 property real topPad: 24
-                property real bottomPad: width < 460 ? 34 : 38
+                property real bottomPad: width < 460 ? 36 : 40
                 property real plotWidth: Math.max(160, width - leftPad - rightPad)
                 property real plotHeight: Math.max(100, height - topPad - bottomPad)
 
@@ -282,7 +287,7 @@ Rectangle {
                         ? [0, Math.round(yAxisMax * 0.5), yAxisMax]
                         : [0, Math.round(yAxisMax * 0.25), Math.round(yAxisMax * 0.5), Math.round(yAxisMax * 0.75), yAxisMax]
 
-                    ctx.font = (isCompact ? "9.5px" : "11px") + " monospace"
+                    ctx.font = (isCompact ? "10px" : "11px") + " sans-serif"
                     ctx.textAlign = "right"
                     ctx.textBaseline = "middle"
 
@@ -303,18 +308,18 @@ Rectangle {
                     if (root.dailyLimit > 0 && root.dailyLimit <= yAxisMax) {
                         var ly = yFor(root.dailyLimit)
                         ctx.save()
-                        ctx.globalAlpha = 0.8
+                        ctx.globalAlpha = 0.82
                         ctx.strokeStyle = ThemeManager.warningColor
                         ctx.lineWidth = 1.5
                         root.drawDashedLine(ctx, leftPad, ly, width - rightPad, ly, 5, 4)
                         ctx.restore()
 
-                        ctx.font = "600 " + (isCompact ? "9px" : "10px") + " monospace"
+                        ctx.font = "600 " + (isCompact ? "10px" : "11px") + " sans-serif"
                         ctx.textAlign = "right"
                         ctx.textBaseline = "bottom"
                         ctx.fillStyle = ThemeManager.warningColor
                         ctx.fillText("Daily limit · " + BudgetController.formatMoney(root.dailyLimit, true),
-                                     width - rightPad, Math.max(13, ly - 4))
+                                     width - rightPad, Math.max(14, ly - 5))
                     }
 
                     // Soft vertical wash under Total curve
@@ -354,10 +359,10 @@ Rectangle {
 
                     // Draw category lines first (underneath), then Total line on top
                     var order = [
-                        { key: "others", visible: root.showOthers, color: ThemeManager.othersColor, width: 2.0 },
-                        { key: "travel", visible: root.showTravel, color: ThemeManager.travelColor, width: 2.0 },
-                        { key: "food", visible: root.showFood, color: ThemeManager.foodColor, width: 2.0 },
-                        { key: "total", visible: root.showTotal, color: ThemeManager.textPrimaryColor, width: 2.8 }
+                        { key: "others", visible: root.showOthers, color: ThemeManager.othersColor, width: 2.2 },
+                        { key: "travel", visible: root.showTravel, color: ThemeManager.travelColor, width: 2.2 },
+                        { key: "food", visible: root.showFood, color: ThemeManager.foodColor, width: 2.2 },
+                        { key: "total", visible: root.showTotal, color: ThemeManager.textPrimaryColor, width: 3.0 }
                     ]
 
                     for (var s = 0; s < order.length; ++s) {
@@ -382,13 +387,13 @@ Rectangle {
                             var isAct = (m === activeIdx)
                             var showDot = (root.period === "week") || isAct || (pts[m][ser.key] > 0 && !isCompact)
                             if (!showDot) continue
-                            var rad = isAct ? (ser.key === "total" ? 5.0 : 4.2) : (ser.key === "total" ? 3.2 : 2.4)
+                            var rad = isAct ? (ser.key === "total" ? 5.2 : 4.4) : (ser.key === "total" ? 3.4 : 2.6)
                             ctx.beginPath()
                             ctx.arc(xFor(m), yFor(pts[m][ser.key]), rad, 0, Math.PI * 2)
                             ctx.fillStyle = ThemeManager.surfaceColor
                             ctx.fill()
                             ctx.strokeStyle = ser.color
-                            ctx.lineWidth = isAct ? 2.4 : 1.7
+                            ctx.lineWidth = isAct ? 2.4 : 1.8
                             ctx.stroke()
                         }
                     }
@@ -408,15 +413,15 @@ Rectangle {
                         ctx.textBaseline = "alphabetic"
 
                         if (root.period === "week") {
-                            ctx.font = ((isToday || isActiveX) ? "700 " : "500 ") + (isCompact ? "9.5px" : "11px") + " sans-serif"
+                            ctx.font = ((isToday || isActiveX) ? "700 " : "500 ") + (isCompact ? "10px" : "11px") + " sans-serif"
                             ctx.fillStyle = isToday ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
-                            ctx.fillText(pts[x].shortLabel, cx, height - 16)
+                            ctx.fillText(pts[x].shortLabel, cx, height - 17)
 
-                            ctx.font = (isCompact ? "9px" : "10px") + " monospace"
+                            ctx.font = (isCompact ? "10px" : "11px") + " sans-serif"
                             ctx.fillStyle = isToday ? ThemeManager.accentColor : ThemeManager.textMutedColor
                             ctx.fillText(String(pts[x].dayOfMonth), cx, height - 3)
                         } else {
-                            ctx.font = ((isToday || isActiveX) ? "700 " : "500 ") + (isCompact ? "9.5px" : "10.5px") + " monospace"
+                            ctx.font = ((isToday || isActiveX) ? "700 " : "500 ") + (isCompact ? "10px" : "11px") + " sans-serif"
                             ctx.fillStyle = isToday ? ThemeManager.accentColor : ThemeManager.textMutedColor
                             ctx.fillText(String(pts[x].dayOfMonth), cx, height - 10)
                         }

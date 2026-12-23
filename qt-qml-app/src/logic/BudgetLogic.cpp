@@ -636,4 +636,312 @@ QString exportExpensesCsv(const QVector<Expense> &expenses, const QString &curre
     return lines.join(QLatin1Char('\n'));
 }
 
+namespace {
+
+QString xmlEscape(const QString &input) {
+    QString out;
+    out.reserve(input.size() + 8);
+    for (const QChar ch : input) {
+        const ushort code = ch.unicode();
+        if (code == '&') out += QStringLiteral("&amp;");
+        else if (code == '<') out += QStringLiteral("&lt;");
+        else if (code == '>') out += QStringLiteral("&gt;");
+        else if (code == '"') out += QStringLiteral("&quot;");
+        else if (code == '\'') out += QStringLiteral("&apos;");
+        else if (code == 0x09 || code == 0x0A || code == 0x0D || code >= 0x20) out += ch;
+    }
+    return out;
+}
+
+quint32 crc32Bytes(const QByteArray &data) {
+    quint32 crc = 0xFFFFFFFFu;
+    for (const char raw : data) {
+        crc ^= static_cast<quint8>(raw);
+        for (int bit = 0; bit < 8; ++bit) {
+            crc = (crc & 1u) ? ((crc >> 1) ^ 0xEDB88320u) : (crc >> 1);
+        }
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+void appendLe16(QByteArray &buf, quint16 v) {
+    buf.append(static_cast<char>(v & 0xFFu));
+    buf.append(static_cast<char>((v >> 8) & 0xFFu));
+}
+
+void appendLe32(QByteArray &buf, quint32 v) {
+    buf.append(static_cast<char>(v & 0xFFu));
+    buf.append(static_cast<char>((v >> 8) & 0xFFu));
+    buf.append(static_cast<char>((v >> 16) & 0xFFu));
+    buf.append(static_cast<char>((v >> 24) & 0xFFu));
+}
+
+struct ZipEntry {
+    QByteArray path;
+    QByteArray content;
+};
+
+QByteArray buildStoredZip(const QVector<ZipEntry> &entries) {
+    QByteArray out;
+    QByteArray centralDir;
+    QVector<quint32> offsets;
+    offsets.reserve(entries.size());
+
+    for (const ZipEntry &entry : entries) {
+        const quint32 offset = static_cast<quint32>(out.size());
+        offsets.append(offset);
+        const quint32 crc = crc32Bytes(entry.content);
+        const quint32 size = static_cast<quint32>(entry.content.size());
+        const quint16 nameLen = static_cast<quint16>(entry.path.size());
+
+        // Local file header
+        appendLe32(out, 0x04034B50u);
+        appendLe16(out, 20u); // version needed
+        appendLe16(out, 0u);  // general purpose bit flag
+        appendLe16(out, 0u);  // compression method: STORE
+        appendLe16(out, 0u);  // mod time
+        appendLe16(out, 0x5421u); // mod date
+        appendLe32(out, crc);
+        appendLe32(out, size);
+        appendLe32(out, size);
+        appendLe16(out, nameLen);
+        appendLe16(out, 0u);  // extra field length
+        out.append(entry.path);
+        out.append(entry.content);
+
+        // Central directory file header
+        appendLe32(centralDir, 0x02014B50u);
+        appendLe16(centralDir, 20u); // version made by
+        appendLe16(centralDir, 20u); // version needed
+        appendLe16(centralDir, 0u);
+        appendLe16(centralDir, 0u);  // STORE
+        appendLe16(centralDir, 0u);
+        appendLe16(centralDir, 0x5421u);
+        appendLe32(centralDir, crc);
+        appendLe32(centralDir, size);
+        appendLe32(centralDir, size);
+        appendLe16(centralDir, nameLen);
+        appendLe16(centralDir, 0u);  // extra len
+        appendLe16(centralDir, 0u);  // comment len
+        appendLe16(centralDir, 0u);  // disk number
+        appendLe16(centralDir, 0u);  // internal attrs
+        appendLe32(centralDir, 0u);  // external attrs
+        appendLe32(centralDir, offset);
+        centralDir.append(entry.path);
+    }
+
+    const quint32 cdOffset = static_cast<quint32>(out.size());
+    const quint32 cdSize = static_cast<quint32>(centralDir.size());
+    out.append(centralDir);
+
+    // End of central directory record
+    appendLe32(out, 0x06054B50u);
+    appendLe16(out, 0u);
+    appendLe16(out, 0u);
+    appendLe16(out, static_cast<quint16>(entries.size()));
+    appendLe16(out, static_cast<quint16>(entries.size()));
+    appendLe32(out, cdSize);
+    appendLe32(out, cdOffset);
+    appendLe16(out, 0u);
+
+    return out;
+}
+
+QString inlineStringCell(const QString &ref, const QString &value, int styleIndex = 0) {
+    return QStringLiteral("<c r=\"%1\" t=\"inlineStr\" s=\"%2\"><is><t>%3</t></is></c>")
+        .arg(ref)
+        .arg(styleIndex)
+        .arg(xmlEscape(value));
+}
+
+QString numberCell(const QString &ref, double value, int styleIndex = 2) {
+    return QStringLiteral("<c r=\"%1\" s=\"%2\"><v>%3</v></c>")
+        .arg(ref)
+        .arg(styleIndex)
+        .arg(QString::number(roundMoney(value), 'f', 2));
+}
+
+} // namespace
+
+QByteArray exportExpensesXlsx(
+    const QVector<Expense> &expenses,
+    const QString &currency,
+    const SpendingLimits &limits)
+{
+    QVector<Expense> sorted = expenses;
+    std::sort(sorted.begin(), sorted.end(), [](const Expense &a, const Expense &b) {
+        if (a.date != b.date) return a.date > b.date;
+        return a.createdAt > b.createdAt;
+    });
+
+    double totalSpent = 0.0;
+    double foodTotal = 0.0;
+    double travelTotal = 0.0;
+    double othersTotal = 0.0;
+
+    // Sheet 1: Expenses
+    QString sheet1;
+    sheet1 += QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+    sheet1 += QStringLiteral("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
+    sheet1 += QStringLiteral("<cols>"
+                             "<col min=\"1\" max=\"1\" width=\"14\" customWidth=\"1\"/>"
+                             "<col min=\"2\" max=\"2\" width=\"30\" customWidth=\"1\"/>"
+                             "<col min=\"3\" max=\"3\" width=\"14\" customWidth=\"1\"/>"
+                             "<col min=\"4\" max=\"4\" width=\"16\" customWidth=\"1\"/>"
+                             "<col min=\"5\" max=\"5\" width=\"12\" customWidth=\"1\"/>"
+                             "</cols>");
+    sheet1 += QStringLiteral("<sheetData>");
+    sheet1 += QStringLiteral("<row r=\"1\">")
+        + inlineStringCell(QStringLiteral("A1"), QStringLiteral("Date"), 1)
+        + inlineStringCell(QStringLiteral("B1"), QStringLiteral("Expense Name"), 1)
+        + inlineStringCell(QStringLiteral("C1"), QStringLiteral("Category"), 1)
+        + inlineStringCell(QStringLiteral("D1"), QStringLiteral("Amount"), 1)
+        + inlineStringCell(QStringLiteral("E1"), QStringLiteral("Currency"), 1)
+        + QStringLiteral("</row>");
+
+    int rowNum = 2;
+    for (const Expense &e : sorted) {
+        totalSpent = roundMoney(totalSpent + e.amount);
+        if (e.category == QLatin1String("food")) foodTotal = roundMoney(foodTotal + e.amount);
+        else if (e.category == QLatin1String("travel")) travelTotal = roundMoney(travelTotal + e.amount);
+        else othersTotal = roundMoney(othersTotal + e.amount);
+
+        const QString r = QString::number(rowNum);
+        sheet1 += QStringLiteral("<row r=\"%1\">").arg(r)
+            + inlineStringCell(QStringLiteral("A") + r, e.date, 0)
+            + inlineStringCell(QStringLiteral("B") + r, e.name, 0)
+            + inlineStringCell(QStringLiteral("C") + r, categoryLabel(e.category), 0)
+            + numberCell(QStringLiteral("D") + r, e.amount, 2)
+            + inlineStringCell(QStringLiteral("E") + r, currency, 0)
+            + QStringLiteral("</row>");
+        ++rowNum;
+    }
+
+    sheet1 += QStringLiteral("</sheetData>");
+    sheet1 += QStringLiteral("<autoFilter ref=\"A1:E%1\"/>").arg(std::max(1, rowNum - 1));
+    sheet1 += QStringLiteral("</worksheet>");
+
+    // Sheet 2: Summary
+    QString sheet2;
+    sheet2 += QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+    sheet2 += QStringLiteral("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">");
+    sheet2 += QStringLiteral("<cols>"
+                             "<col min=\"1\" max=\"1\" width=\"24\" customWidth=\"1\"/>"
+                             "<col min=\"2\" max=\"2\" width=\"18\" customWidth=\"1\"/>"
+                             "</cols>");
+    sheet2 += QStringLiteral("<sheetData>");
+    sheet2 += QStringLiteral("<row r=\"1\">")
+        + inlineStringCell(QStringLiteral("A1"), QStringLiteral("Summary Metric"), 1)
+        + inlineStringCell(QStringLiteral("B1"), QStringLiteral("Value"), 1)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"2\">")
+        + inlineStringCell(QStringLiteral("A2"), QStringLiteral("Currency"), 0)
+        + inlineStringCell(QStringLiteral("B2"), currency, 0)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"3\">")
+        + inlineStringCell(QStringLiteral("A3"), QStringLiteral("Total Entries"), 0)
+        + QStringLiteral("<c r=\"B3\" s=\"0\"><v>%1</v></c>").arg(sorted.size())
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"4\">")
+        + inlineStringCell(QStringLiteral("A4"), QStringLiteral("Total Spent"), 0)
+        + numberCell(QStringLiteral("B4"), totalSpent, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"5\">")
+        + inlineStringCell(QStringLiteral("A5"), QStringLiteral("Food Total"), 0)
+        + numberCell(QStringLiteral("B5"), foodTotal, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"6\">")
+        + inlineStringCell(QStringLiteral("A6"), QStringLiteral("Travel Total"), 0)
+        + numberCell(QStringLiteral("B6"), travelTotal, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"7\">")
+        + inlineStringCell(QStringLiteral("A7"), QStringLiteral("Others Total"), 0)
+        + numberCell(QStringLiteral("B7"), othersTotal, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"8\">")
+        + inlineStringCell(QStringLiteral("A8"), QStringLiteral("Daily Limit"), 0)
+        + numberCell(QStringLiteral("B8"), limits.daily, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"9\">")
+        + inlineStringCell(QStringLiteral("A9"), QStringLiteral("Weekly Limit"), 0)
+        + numberCell(QStringLiteral("B9"), limits.weekly, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("<row r=\"10\">")
+        + inlineStringCell(QStringLiteral("A10"), QStringLiteral("Monthly Limit"), 0)
+        + numberCell(QStringLiteral("B10"), limits.monthly, 2)
+        + QStringLiteral("</row>");
+    sheet2 += QStringLiteral("</sheetData></worksheet>");
+
+    const QByteArray contentTypes =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+        "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
+        "<Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+        "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>"
+        "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"
+        "<Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
+        "<Override PartName=\"/xl/worksheets/sheet2.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
+        "</Types>";
+
+    const QByteArray rootRels =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>"
+        "</Relationships>";
+
+    const QByteArray workbookXml =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" "
+        "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
+        "<sheets>"
+        "<sheet name=\"Expenses\" sheetId=\"1\" r:id=\"rId1\"/>"
+        "<sheet name=\"Summary\" sheetId=\"2\" r:id=\"rId2\"/>"
+        "</sheets>"
+        "</workbook>";
+
+    const QByteArray workbookRels =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/>"
+        "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet2.xml\"/>"
+        "<Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>"
+        "</Relationships>";
+
+    const QByteArray stylesXml =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+        "<fonts count=\"2\">"
+        "<font><sz val=\"11\"/><name val=\"Calibri\"/></font>"
+        "<font><b/><sz val=\"11\"/><color rgb=\"FF0F172A\"/><name val=\"Calibri\"/></font>"
+        "</fonts>"
+        "<fills count=\"3\">"
+        "<fill><patternFill patternType=\"none\"/></fill>"
+        "<fill><patternFill patternType=\"gray125\"/></fill>"
+        "<fill><patternFill patternType=\"solid\"><fgColor rgb=\"FFEFF6FF\"/><bgColor indexed=\"64\"/></patternFill></fill>"
+        "</fills>"
+        "<borders count=\"2\">"
+        "<border><left/><right/><top/><bottom/><diagonal/></border>"
+        "<border><left/><right/><top/><bottom style=\"thin\"><color rgb=\"FFCBD5E1\"/></bottom><diagonal/></border>"
+        "</borders>"
+        "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+        "<cellXfs count=\"3\">"
+        "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+        "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\"/>"
+        "<xf numFmtId=\"4\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>"
+        "</cellXfs>"
+        "</styleSheet>";
+
+    const QVector<ZipEntry> entries = {
+        { QByteArrayLiteral("[Content_Types].xml"), contentTypes },
+        { QByteArrayLiteral("_rels/.rels"), rootRels },
+        { QByteArrayLiteral("xl/workbook.xml"), workbookXml },
+        { QByteArrayLiteral("xl/_rels/workbook.xml.rels"), workbookRels },
+        { QByteArrayLiteral("xl/styles.xml"), stylesXml },
+        { QByteArrayLiteral("xl/worksheets/sheet1.xml"), sheet1.toUtf8() },
+        { QByteArrayLiteral("xl/worksheets/sheet2.xml"), sheet2.toUtf8() },
+    };
+
+    return buildStoredZip(entries);
+}
+
 } // namespace chilavu::BudgetLogic

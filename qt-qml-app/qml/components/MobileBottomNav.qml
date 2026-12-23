@@ -9,7 +9,7 @@ Rectangle {
     property string activeTab: "overview"
     signal tabSelected(string tab)
 
-    implicitHeight: 62
+    implicitHeight: 72
     color: ThemeManager.surfaceColor
 
     Rectangle {
@@ -32,6 +32,7 @@ Rectangle {
             ]
 
             delegate: AbstractButton {
+                id: bottomTabBtn
                 required property var modelData
                 readonly property bool isActive: root.activeTab === modelData.id
 
@@ -44,31 +45,49 @@ Rectangle {
 
                 contentItem: Item {
                     ColumnLayout {
-                        spacing: 3
+                        spacing: 4
                         anchors.centerIn: parent
 
-                        Rectangle {
+                        // Material 3 64x32 stadium active indicator pill
+                        Item {
                             Layout.alignment: Qt.AlignHCenter
-                            width: 52
-                            height: 28
-                            radius: 14
-                            color: isActive ? ThemeManager.accentTonalColor : "transparent"
+                            width: 64
+                            height: 32
+
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: bottomTabBtn.isActive ? 64 : (bottomTabBtn.hovered ? 48 : 0)
+                                height: 32
+                                radius: 16
+                                color: bottomTabBtn.isActive
+                                       ? ThemeManager.accentTonalColor
+                                       : ThemeManager.surfaceSubtleColor
+                                opacity: bottomTabBtn.isActive ? 1.0 : (bottomTabBtn.hovered ? 0.7 : 0.0)
+
+                                Behavior on width {
+                                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                                }
+                                Behavior on opacity {
+                                    NumberAnimation { duration: 150 }
+                                }
+                            }
 
                             AppIcon {
                                 anchors.centerIn: parent
-                                width: 18
-                                height: 18
-                                iconName: modelData.icon
-                                color: isActive ? ThemeManager.accentColor : ThemeManager.textMutedColor
+                                width: 20
+                                height: 20
+                                iconName: bottomTabBtn.modelData.icon
+                                color: bottomTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textMutedColor
                             }
                         }
 
                         Label {
                             Layout.alignment: Qt.AlignHCenter
-                            text: modelData.label
-                            font.pixelSize: 11
-                            font.weight: isActive ? Font.DemiBold : Font.Medium
-                            color: isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                            text: bottomTabBtn.modelData.label
+                            font.pixelSize: 12
+                            font.weight: bottomTabBtn.isActive ? Font.DemiBold : Font.Medium
+                            font.letterSpacing: 0.2
+                            color: bottomTabBtn.isActive ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
                         }
                     }
                 }

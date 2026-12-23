@@ -193,11 +193,9 @@ bool StorageService::saveState(const PersistedAppState &state) const {
     return file.commit();
 }
 
-QString StorageService::exportCsvToDevice(
-    const QVector<Expense> &expenses,
-    const QString &currency,
-    const QString &todayDateKey) const
-{
+namespace {
+
+QString resolveExportDirectory() {
     QString dirPath = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
     if (dirPath.isEmpty()) {
         dirPath = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -206,13 +204,43 @@ QString StorageService::exportCsvToDevice(
         dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     }
     QDir().mkpath(dirPath);
+    return dirPath;
+}
 
+} // namespace
+
+QString StorageService::exportCsvToDevice(
+    const QVector<Expense> &expenses,
+    const QString &currency,
+    const QString &todayDateKey) const
+{
+    const QString dirPath = resolveExportDirectory();
     const QString filePath = dirPath + QStringLiteral("/chilavu-budget-tracker-expenses-%1.csv").arg(todayDateKey);
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
         return QString();
     }
     const QByteArray payload = BudgetLogic::exportExpensesCsv(expenses, currency).toUtf8();
+    if (file.write(payload) != payload.size()) {
+        return QString();
+    }
+    file.close();
+    return filePath;
+}
+
+QString StorageService::exportXlsxToDevice(
+    const QVector<Expense> &expenses,
+    const QString &currency,
+    const SpendingLimits &limits,
+    const QString &todayDateKey) const
+{
+    const QString dirPath = resolveExportDirectory();
+    const QString filePath = dirPath + QStringLiteral("/chilavu-budget-tracker-expenses-%1.xlsx").arg(todayDateKey);
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return QString();
+    }
+    const QByteArray payload = BudgetLogic::exportExpensesXlsx(expenses, currency, limits);
     if (file.write(payload) != payload.size()) {
         return QString();
     }

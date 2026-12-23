@@ -22,6 +22,11 @@ public:
     PersistedAppState loadState(const QString &todayDateKey) const;
     bool saveState(const PersistedAppState &state) const;
     QString exportCsvToDevice(const QVector<Expense> &expenses, const QString &currency, const QString &todayDateKey) const;
+    QString exportXlsxToDevice(
+        const QVector<Expense> &expenses,
+        const QString &currency,
+        const SpendingLimits &limits,
+        const QString &todayDateKey) const;
 
     static QVector<Expense> createSeedExpenses(const QString &todayDateKey);
     static PersistedAppState createDefaultState(const QString &todayDateKey);

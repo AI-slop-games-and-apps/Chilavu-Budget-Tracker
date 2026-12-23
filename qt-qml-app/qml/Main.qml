@@ -59,10 +59,6 @@ ApplicationWindow {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
-        ScrollBar.vertical: ScrollBar {
-            policy: window.compactMode ? ScrollBar.AsNeeded : ScrollBar.AsNeeded
-        }
-
         Item {
             id: contentFrame
             width: Math.min(1080, mainFlickable.width)

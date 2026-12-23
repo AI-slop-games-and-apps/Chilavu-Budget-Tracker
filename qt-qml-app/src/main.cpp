@@ -3,10 +3,38 @@
 
 #include <QCoreApplication>
 #include <QDebug>
+#include <QFont>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlError>
 #include <QTimer>
+
+namespace {
+
+void configureMaterialTypography(QGuiApplication &app) {
+    const QStringList preferred = {
+        QStringLiteral("Roboto"),
+        QStringLiteral("Noto Sans"),
+        QStringLiteral("Inter"),
+        QStringLiteral("Ubuntu"),
+        QStringLiteral("Cantarell"),
+        QStringLiteral("DejaVu Sans")
+    };
+    const QStringList available = QFontDatabase::families();
+    QFont font = app.font();
+    for (const QString &family : preferred) {
+        if (available.contains(family, Qt::CaseInsensitive)) {
+            font.setFamily(family);
+            break;
+        }
+    }
+    font.setPixelSize(14);
+    font.setStyleStrategy(QFont::PreferAntialias);
+    app.setFont(font);
+}
+
+} // namespace
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
@@ -14,6 +42,8 @@ int main(int argc, char *argv[]) {
     app.setOrganizationDomain(QStringLiteral("chilavu.org"));
     app.setApplicationName(QStringLiteral("Chilavu Budget Tracker"));
     app.setApplicationVersion(QStringLiteral("1.0.0"));
+
+    configureMaterialTypography(app);
 
     const bool smokeTest = app.arguments().contains(QStringLiteral("--smoke-test"));
 

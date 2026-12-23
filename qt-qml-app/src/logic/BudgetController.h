@@ -179,6 +179,7 @@ public:
     Q_INVOKABLE void resetAllExpenses();
     Q_INVOKABLE void restoreSampleData();
     Q_INVOKABLE QString exportCsv();
+    Q_INVOKABLE QString exportXlsx();
 
     Q_INVOKABLE void stepWeek(int delta);
     Q_INVOKABLE void resetWeek();

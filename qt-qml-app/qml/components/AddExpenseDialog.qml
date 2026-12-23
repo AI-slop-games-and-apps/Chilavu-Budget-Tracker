@@ -8,7 +8,7 @@ Dialog {
 
     modal: true
     anchors.centerIn: Overlay.overlay
-    width: Math.min(460, Overlay.overlay ? Overlay.overlay.width - 24 : 440)
+    width: Math.min(472, Overlay.overlay ? Overlay.overlay.width - 24 : 448)
     padding: 0
 
     property string selectedDate: BudgetController.todayDateKey
@@ -33,21 +33,21 @@ Dialog {
     readonly property real parsedAmount: BudgetController.parseKeypadAmount(root.rawAmount)
 
     background: Rectangle {
-        radius: 18
+        radius: 28
         color: ThemeManager.surfaceColor
         border.color: ThemeManager.borderColor
         border.width: 1
     }
 
     Overlay.modal: Rectangle {
-        color: Qt.rgba(0, 0, 0, 0.52)
+        color: Qt.rgba(0, 0, 0, 0.48)
     }
 
     contentItem: Flickable {
         clip: true
         contentWidth: width
-        implicitHeight: Math.min(addCol.implicitHeight + 36, root.Overlay.overlay ? root.Overlay.overlay.height - 40 : 680)
-        contentHeight: addCol.implicitHeight + 36
+        implicitHeight: Math.min(addCol.implicitHeight + 48, root.Overlay.overlay ? root.Overlay.overlay.height - 36 : 700)
+        contentHeight: addCol.implicitHeight + 48
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
@@ -55,8 +55,8 @@ Dialog {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 18
-            spacing: 12
+            anchors.margins: 24
+            spacing: 14
 
             // Header
             RowLayout {
@@ -66,8 +66,9 @@ Dialog {
                     Layout.fillWidth: true
                     text: "Add Expense"
                     color: ThemeManager.textPrimaryColor
-                    font.pixelSize: 17
-                    font.weight: Font.Bold
+                    font.pixelSize: 20
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: -0.2
                 }
 
                 AppButton {
@@ -87,19 +88,21 @@ Dialog {
                 Label {
                     text: "Date"
                     color: ThemeManager.textSecondaryColor
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                     font.weight: Font.DemiBold
+                    font.letterSpacing: 0.2
                 }
 
                 AbstractButton {
+                    id: dateFieldBtn
                     padding: 0
                     Layout.fillWidth: true
-                    implicitHeight: 42
+                    implicitHeight: 48
                     onClicked: root.showCalendar = !root.showCalendar
 
                     background: Rectangle {
-                        radius: 10
-                        color: ThemeManager.surfaceSubtleColor
+                        radius: 12
+                        color: dateFieldBtn.hovered ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceSubtleColor
                         border.color: root.showCalendar ? ThemeManager.accentColor : ThemeManager.borderStrongColor
                         border.width: root.showCalendar ? 2 : 1
                     }
@@ -107,15 +110,15 @@ Dialog {
                     contentItem: Item {
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 8
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 14
+                            spacing: 10
 
                             AppIcon {
                                 iconName: "calendar"
                                 color: ThemeManager.accentColor
-                                width: 17
-                                height: 17
+                                width: 18
+                                height: 18
                             }
 
                             Label {
@@ -131,8 +134,8 @@ Dialog {
                             AppIcon {
                                 iconName: "chevron-down"
                                 color: ThemeManager.textMutedColor
-                                width: 16
-                                height: 16
+                                width: 17
+                                height: 17
                             }
                         }
                     }
@@ -149,44 +152,84 @@ Dialog {
                 }
             }
 
-            // 2. MIDDLE: Category + Expense Name field with live suggestions
+            // 2. MIDDLE: Material 3 Segmented Category + Expense Name field with Filter Chip suggestions
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 10
 
-                RowLayout {
+                // Material 3 Outlined Segmented Button for Food / Travel / Others
+                Rectangle {
                     Layout.fillWidth: true
-                    spacing: 6
+                    implicitHeight: 40
+                    radius: 20
+                    color: ThemeManager.surfaceColor
+                    border.color: ThemeManager.borderStrongColor
+                    border.width: 1
+                    clip: true
 
-                    Repeater {
-                        model: [
-                            { id: "food", label: "Food" },
-                            { id: "travel", label: "Travel" },
-                            { id: "others", label: "Others" }
-                        ]
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 0
 
-                        delegate: AbstractButton {
-                            required property var modelData
-                            readonly property bool isSel: root.selectedCategory === modelData.id
+                        Repeater {
+                            model: [
+                                { id: "food", label: "Food" },
+                                { id: "travel", label: "Travel" },
+                                { id: "others", label: "Others" }
+                            ]
 
-                            Layout.fillWidth: true
-                            implicitHeight: 36
-                            onClicked: root.selectedCategory = modelData.id
+                            delegate: Item {
+                                required property var modelData
+                                required property int index
+                                readonly property bool isSel: root.selectedCategory === modelData.id
 
-                            background: Rectangle {
-                                radius: 9
-                                color: isSel ? ThemeManager.accentColor : ThemeManager.surfaceSubtleColor
-                                border.color: isSel ? ThemeManager.accentColor : ThemeManager.borderColor
-                                border.width: 1
-                            }
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
 
-                            contentItem: Label {
-                                text: modelData.label
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                                font.pixelSize: 13
-                                font.weight: isSel ? Font.DemiBold : Font.Medium
-                                color: isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                                Rectangle {
+                                    visible: index > 0
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    width: 1
+                                    color: ThemeManager.borderStrongColor
+                                    z: 2
+                                }
+
+                                AbstractButton {
+                                    id: catSegBtn
+                                    anchors.fill: parent
+                                    padding: 0
+                                    onClicked: root.selectedCategory = modelData.id
+
+                                    background: Rectangle {
+                                        color: isSel
+                                               ? ThemeManager.accentTonalColor
+                                               : (catSegBtn.hovered ? ThemeManager.surfaceSubtleColor : "transparent")
+                                    }
+
+                                    contentItem: Item {
+                                        RowLayout {
+                                            anchors.centerIn: parent
+                                            spacing: 5
+
+                                            AppIcon {
+                                                visible: isSel
+                                                width: 14
+                                                height: 14
+                                                iconName: "check"
+                                                color: ThemeManager.accentColor
+                                            }
+
+                                            Label {
+                                                text: modelData.label
+                                                font.pixelSize: 13
+                                                font.weight: isSel ? Font.DemiBold : Font.Medium
+                                                color: isSel ? ThemeManager.accentColor : ThemeManager.textSecondaryColor
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -194,22 +237,27 @@ Dialog {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: 6
 
                     Label {
                         text: "Expense Name"
                         color: ThemeManager.textSecondaryColor
-                        font.pixelSize: 13
+                        font.pixelSize: 12
                         font.weight: Font.DemiBold
+                        font.letterSpacing: 0.2
                     }
 
                     TextField {
                         id: nameField
                         Layout.fillWidth: true
+                        implicitHeight: 48
+                        leftPadding: 14
+                        rightPadding: 14
+                        verticalAlignment: TextInput.AlignVCenter
                         placeholderText: "e.g., Food, Travel, Coffee, Metro Card..."
                         color: ThemeManager.textPrimaryColor
                         placeholderTextColor: ThemeManager.textMutedColor
-                        font.pixelSize: 14
+                        font.pixelSize: 15
                         onActiveFocusChanged: {
                             if (activeFocus) root.showSuggestions = true
                         }
@@ -218,27 +266,27 @@ Dialog {
                             root.selectedCategory = BudgetController.inferCategory(text, root.selectedCategory)
                         }
                         background: Rectangle {
-                            radius: 10
+                            radius: 12
                             color: ThemeManager.surfaceSubtleColor
                             border.color: nameField.activeFocus ? ThemeManager.accentColor : ThemeManager.borderStrongColor
                             border.width: nameField.activeFocus ? 2 : 1
                         }
                     }
 
-                    // Live Suggestions list
+                    // Live Suggestions as Material 3 Filter Chips
                     Rectangle {
                         visible: root.showSuggestions && root.suggestions.length > 0
                         Layout.fillWidth: true
-                        radius: 10
+                        radius: 14
                         color: ThemeManager.surfaceSubtleColor
                         border.color: ThemeManager.borderColor
                         border.width: 1
-                        implicitHeight: sugFlow.implicitHeight + 12
+                        implicitHeight: sugFlow.implicitHeight + 16
 
                         Flow {
                             id: sugFlow
                             anchors.fill: parent
-                            anchors.margins: 6
+                            anchors.margins: 8
                             spacing: 6
 
                             Repeater {
@@ -248,8 +296,8 @@ Dialog {
                                     id: sugBtn
                                     required property var modelData
                                     padding: 0
-                                    implicitHeight: 30
-                                    implicitWidth: sugRow.implicitWidth + 16
+                                    implicitHeight: 32
+                                    implicitWidth: sugRow.implicitWidth + 20
                                     onClicked: {
                                         nameField.text = modelData.label
                                         root.selectedCategory = modelData.category
@@ -257,9 +305,9 @@ Dialog {
                                     }
 
                                     background: Rectangle {
-                                        radius: 7
-                                        color: sugBtn.hovered ? ThemeManager.surfaceMutedColor : ThemeManager.surfaceColor
-                                        border.color: ThemeManager.borderColor
+                                        radius: 8
+                                        color: sugBtn.hovered ? ThemeManager.accentTonalColor : ThemeManager.surfaceColor
+                                        border.color: sugBtn.hovered ? ThemeManager.accentBorderColor : ThemeManager.borderColor
                                         border.width: 1
                                     }
 
@@ -291,38 +339,38 @@ Dialog {
                 }
             }
 
-            // 3. BOTTOM: Amount readout + Built-in Numeric Keypad
+            // 3. BOTTOM: Elevated Material Tonal Amount Readout + Stadium Numeric Keypad
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 10
 
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 54
-                    radius: 12
-                    color: ThemeManager.surfaceSubtleColor
-                    border.color: ThemeManager.borderStrongColor
+                    implicitHeight: 58
+                    radius: 16
+                    color: ThemeManager.accentTonalColor
+                    border.color: ThemeManager.accentBorderColor
                     border.width: 1
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 16
 
                         Label {
                             text: "Amount"
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
-                            color: ThemeManager.textMutedColor
+                            color: ThemeManager.accentColor
                         }
 
                         Item { Layout.fillWidth: true }
 
                         Label {
                             text: BudgetController.currency + " " + (root.rawAmount.length > 0 ? root.rawAmount : "0.00")
-                            font.pixelSize: 22
+                            font.pixelSize: 24
                             font.weight: Font.Bold
-                            font.family: "monospace"
+                            font.letterSpacing: -0.3
                             color: root.rawAmount.length > 0 ? ThemeManager.textPrimaryColor : ThemeManager.textMutedColor
                         }
                     }
@@ -349,10 +397,11 @@ Dialog {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 10
 
                 AppButton {
                     Layout.fillWidth: true
+                    implicitHeight: 44
                     variant: "secondary"
                     text: "Cancel"
                     onClicked: root.close()
@@ -360,6 +409,7 @@ Dialog {
 
                 AppButton {
                     Layout.fillWidth: true
+                    implicitHeight: 44
                     variant: "primary"
                     text: "Save Expense"
                     onClicked: {

@@ -120,6 +120,18 @@ private slots:
         };
         const QString csv = BudgetLogic::exportExpensesCsv(items, QStringLiteral("AED"));
         QVERIFY(csv.contains(QStringLiteral("\"Cafe \"\"Roast\"\"\"")));
+
+        const QByteArray xlsx = BudgetLogic::exportExpensesXlsx(items, QStringLiteral("AED"), { 150.0, 900.0, 3500.0 });
+        QVERIFY(xlsx.size() > 256);
+        // Valid PKZIP local header and EOCD signatures
+        QVERIFY(xlsx.startsWith(QByteArrayLiteral("PK\x03\x04")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("PK\x05\x06")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("[Content_Types].xml")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("xl/workbook.xml")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("xl/worksheets/sheet1.xml")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("xl/worksheets/sheet2.xml")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("Cafe &quot;Roast&quot;")));
+        QVERIFY(xlsx.contains(QByteArrayLiteral("Daily Limit")));
     }
 };
 

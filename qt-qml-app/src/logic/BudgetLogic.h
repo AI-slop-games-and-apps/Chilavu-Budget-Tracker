@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QDate>
 #include <QString>
 #include <QStringList>
@@ -163,6 +164,10 @@ AnalysisSeriesSummary buildAnalysisSeries(
     const QStringList &dates);
 
 QString exportExpensesCsv(const QVector<Expense> &expenses, const QString &currency);
+QByteArray exportExpensesXlsx(
+    const QVector<Expense> &expenses,
+    const QString &currency,
+    const SpendingLimits &limits);
 
 } // namespace BudgetLogic
 

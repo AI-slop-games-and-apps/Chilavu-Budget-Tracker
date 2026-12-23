@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Download, Info, RotateCcw, Trash2, X } from 'lucide-react';
 import { exportExpensesCsv } from '../services/storageService';
+import { exportExpensesXlsx } from '../utils/xlsx';
 import {
   CURRENCY_META,
   type CurrencyCode,
@@ -15,6 +16,7 @@ import {
 } from '../utils/theme';
 
 type SettingsTab = 'limits' | 'appearance' | 'about';
+type ExportFormat = 'xlsx' | 'csv';
 
 interface SettingsDialogProps {
   isOpen: boolean;
@@ -54,6 +56,7 @@ export function SettingsDialog({
   const [limitError, setLimitError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('xlsx');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,13 +97,28 @@ export function SettingsDialog({
     window.setTimeout(() => setSavedNotice(false), 2200);
   };
 
-  const handleExportCsv = () => {
+  const handleExportData = () => {
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    if (exportFormat === 'xlsx') {
+      const bytes = exportExpensesXlsx(expenses, currency, limits);
+      const blob = new Blob([bytes], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chilavu-budget-tracker-expenses-${dateStamp}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
+
     const csv = exportExpensesCsv(expenses, currency);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `chilavu-budget-tracker-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `chilavu-budget-tracker-expenses-${dateStamp}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -355,18 +373,69 @@ export function SettingsDialog({
                 All expenses and limits stay stored locally on this device.
               </p>
 
+              {/* Export Format Choice: Excel (.xlsx) vs CSV (.csv) */}
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: 'var(--fl-text-secondary)' }}
+                >
+                  Format
+                </span>
+                <div
+                  role="group"
+                  aria-label="Export file format"
+                  className="inline-grid grid-cols-2 overflow-hidden rounded-full border"
+                  style={{
+                    borderColor: 'var(--fl-border-strong)',
+                    backgroundColor: 'var(--fl-surface)',
+                  }}
+                >
+                  {(
+                    [
+                      { id: 'xlsx', label: 'Excel (.xlsx)' },
+                      { id: 'csv', label: 'CSV (.csv)' },
+                    ] as const
+                  ).map((option, idx) => {
+                    const isSelected = exportFormat === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setExportFormat(option.id)}
+                        className="inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-xs font-semibold transition-colors"
+                        style={{
+                          backgroundColor: isSelected
+                            ? 'var(--fl-accent-tonal)'
+                            : 'transparent',
+                          color: isSelected
+                            ? 'var(--fl-accent)'
+                            : 'var(--fl-text-secondary)',
+                          borderLeft:
+                            idx > 0 ? '1px solid var(--fl-border-strong)' : undefined,
+                        }}
+                      >
+                        {isSelected && <Check className="h-3.5 w-3.5" />}
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleExportCsv}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-colors hover:bg-[var(--fl-surface-muted)]"
+                  onClick={handleExportData}
+                  className="inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors hover:opacity-90"
                   style={{
-                    borderColor: 'var(--fl-border-strong)',
-                    color: 'var(--fl-text-primary)',
+                    backgroundColor: 'var(--fl-accent-tonal)',
+                    borderColor: 'var(--fl-accent-border)',
+                    color: 'var(--fl-accent)',
                   }}
                 >
                   <Download className="h-4 w-4" />
-                  Export CSV
+                  {exportFormat === 'xlsx' ? 'Export Excel (.xlsx)' : 'Export CSV (.csv)'}
                 </button>
 
                 <button
