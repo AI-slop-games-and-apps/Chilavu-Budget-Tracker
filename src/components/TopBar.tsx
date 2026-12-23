@@ -32,11 +32,11 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onChangeTab('overview')}
-          className="font-display flex items-center gap-2.5 text-lg font-bold tracking-tight whitespace-nowrap shrink-0"
+          className="font-display flex items-center gap-2 text-[15px] font-bold tracking-tight whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-lg"
           style={{ color: 'var(--fl-text-primary)' }}
         >
           <span
-            className="flex h-7 w-7 items-center justify-center rounded-lg"
+            className="flex h-7 w-7 items-center justify-center rounded-lg shrink-0"
             style={{ backgroundColor: 'var(--fl-accent)', color: 'var(--fl-on-accent)' }}
             aria-hidden="true"
           >
@@ -46,7 +46,7 @@ export function TopBar({
               <rect x="17" y="5" width="4" height="16" rx="1.2" fill="currentColor" fillOpacity="0.85" />
             </svg>
           </span>
-          ClearSpend
+          Chilavu Budget Tracker
         </button>
 
         {/* Zone 2: Primary navigation links (desktop) */}

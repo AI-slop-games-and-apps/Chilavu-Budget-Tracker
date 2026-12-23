@@ -100,7 +100,7 @@ export function SettingsDialog({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `clearspend-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `chilavu-budget-tracker-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -141,7 +141,7 @@ export function SettingsDialog({
               className="text-lg font-bold tracking-tight"
               style={{ color: 'var(--fl-text-primary)' }}
             >
-              {activeTab === 'about' ? 'About ClearSpend' : 'Settings'}
+              {activeTab === 'about' ? 'About Chilavu Budget Tracker' : 'Settings'}
             </h2>
           </div>
 
@@ -552,7 +552,7 @@ export function SettingsDialog({
               }}
             >
               <p className="font-display text-base font-bold" style={{ color: 'var(--fl-text-primary)' }}>
-                ClearSpend
+                Chilavu Budget Tracker
               </p>
               <p className="mt-1 text-sm" style={{ color: 'var(--fl-text-secondary)' }}>
                 Offline-first personal expense tracker designed with a unified semantic Material 3 theming architecture ready for Web, Debian Linux, and Android parity.
@@ -590,7 +590,7 @@ export function SettingsDialog({
               style={{ color: 'var(--fl-text-secondary)' }}
             >
               <Info className="h-4 w-4" />
-              About ClearSpend
+              About Chilavu Budget Tracker
             </button>
 
             <button

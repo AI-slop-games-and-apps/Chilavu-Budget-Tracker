@@ -1,12 +1,14 @@
-# ClearSpend
+# Chilavu Budget Tracker
 
-Personal expense tracker built with React, TypeScript, Vite, and Tailwind CSS, structured for cross-platform parity with a future Qt 6 QML native target.
+Personal expense tracker built with React, TypeScript, Vite, and Tailwind CSS, structured for cross-platform parity with a future Qt 6 QML native target and unified GitHub Actions CI/CD.
 
 ## Folder Map & Data Flow
 
 ```text
+.github/workflows/
+  build.yml                  # Unified CI/CD: GitHub Pages + Debian (.deb) + Android (.apk) + Releases
 public/
-  clearspend-icon.svg        # Canonical vector app icon
+  chilavu-icon.svg           # Canonical vector app icon
 src/
   utils/
     expenses.ts              # Pure expense aggregation, filtering, keypad, calendar & suggestion logic

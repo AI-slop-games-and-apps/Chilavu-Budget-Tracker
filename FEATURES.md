@@ -1,4 +1,4 @@
-# ClearSpend Features & Porting Checklist
+# Chilavu Budget Tracker Features & Porting Checklist
 
 This document tracks every screen and behavior implemented in the Web app so a native Qt 6 QML port maintains strict functional and visual parity.
 
@@ -9,7 +9,7 @@ This document tracks every screen and behavior implemented in the Web app so a n
    - Configures Daily, Weekly, and Monthly spending limits (default currency: AED).
    - Validates positive numeric values before saving.
 2. **Top Bar & Responsive Navigation**
-   - Brand title (`ClearSpend`), primary tabs (`Overview`, `Month View`, `Analysis`), dark mode toggle, Settings trigger, and `+` Add Expense button.
+   - Brand title (`Chilavu Budget Tracker`), primary tabs (`Overview`, `Month View`, `Analysis`), dark mode toggle, Settings trigger, and `+` Add Expense button.
    - Narrow mobile viewports move tab navigation to a 3-tab Material 3 bottom bar.
 3. **Overview Tab**
    - Category filter segmented control (`All`, `Food`, `Travel`, `Others`).

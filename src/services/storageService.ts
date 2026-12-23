@@ -8,7 +8,8 @@ import {
 } from '../utils/expenses';
 import type { AccentId, ThemeMode } from '../utils/theme';
 
-export const STORAGE_KEY = 'clearspend.state.v1';
+export const STORAGE_KEY = 'chilavu.state.v1';
+const LEGACY_STORAGE_KEY = 'clearspend.state.v1';
 
 export interface PersistedAppState {
   version: 1;
@@ -113,7 +114,9 @@ export function loadAppState(): PersistedAppState {
   if (typeof window === 'undefined') return fallback;
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PersistedAppState> & LegacyStateShape;
 
