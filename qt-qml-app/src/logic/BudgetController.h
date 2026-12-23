@@ -159,7 +159,7 @@ public:
     double analysisFoodAvg() const { return m_analysisSummary.foodAvg; }
     double analysisTravelAvg() const { return m_analysisSummary.travelAvg; }
     double analysisOthersAvg() const { return m_analysisSummary.othersAvg; }
-    QString analysisPeakLabel() const { return m_analysisSummary.hasPeakDay ? m_analysisSummary.peakDay.fullLabel : QStringLiteral("No entries"); }
+    QString analysisPeakLabel() const { return m_analysisSummary.hasPeakDay ? m_analysisSummary.peakDay.fullLabel : QStringLiteral("No spending yet"); }
     double analysisPeakAmount() const { return m_analysisSummary.hasPeakDay ? m_analysisSummary.peakDay.total : 0.0; }
     int analysisFoodShare() const { return m_analysisShares.food; }
     int analysisTravelShare() const { return m_analysisShares.travel; }
@@ -221,7 +221,7 @@ private:
     int m_monthNumber = 12;
     bool m_monthShowWeeksOnly = false;
 
-    QString m_analysisPeriod = QStringLiteral("week");
+    QString m_analysisPeriod = QStringLiteral("month");
     int m_analysisWeekOffset = 0;
     int m_analysisMonthYear = 2026;
     int m_analysisMonthNumber = 12;
