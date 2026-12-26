@@ -8,10 +8,12 @@ Rectangle {
 
     property string activeTab: "overview"
     property bool compactMode: false
+    property bool hasDemoData: false
 
     signal tabSelected(string tab)
     signal addExpenseRequested()
     signal settingsRequested()
+    signal clearDemoDataRequested()
 
     implicitHeight: 58
     color: ThemeManager.surfaceColor
@@ -116,10 +118,20 @@ Rectangle {
             Item { Layout.fillWidth: true }
         }
 
-        // Zone 3: Theme toggle, Settings, Primary + Add Expense CTA
+        // Zone 3: Demo clear button, Theme toggle, Settings, Primary + Add Expense CTA
         RowLayout {
             spacing: root.compactMode ? 4 : 8
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+
+            AppButton {
+                visible: root.hasDemoData
+                variant: "tonal"
+                compact: true
+                iconName: "close"
+                text: "Demo"
+                Accessible.name: "Remove demo data"
+                onClicked: root.clearDemoDataRequested()
+            }
 
             AppButton {
                 variant: "ghost"

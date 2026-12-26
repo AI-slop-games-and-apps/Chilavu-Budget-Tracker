@@ -33,12 +33,14 @@ ApplicationWindow {
     header: TopBar {
         activeTab: window.activeTab
         compactMode: window.compactMode
+        hasDemoData: BudgetController.hasDemoData
         onTabSelected: function(tab) {
             window.activeTab = tab
             mainFlickable.contentY = 0
         }
         onAddExpenseRequested: addExpenseDialog.openForDate(BudgetController.todayDateKey)
         onSettingsRequested: settingsDialog.open()
+        onClearDemoDataRequested: BudgetController.clearDemoData()
     }
 
     footer: MobileBottomNav {

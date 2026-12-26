@@ -191,6 +191,14 @@ void BudgetController::deleteExpense(const QString &id) {
     }
 }
 
+void BudgetController::clearDemoData() {
+    const auto cleaned = BudgetLogic::removeDemoExpenses(m_state.expenses);
+    if (cleaned.size() != m_state.expenses.size()) {
+        m_state.expenses = cleaned;
+        persistAndRecompute();
+    }
+}
+
 void BudgetController::resetAllExpenses() {
     m_state.expenses.clear();
     persistAndRecompute();

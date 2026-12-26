@@ -8,10 +8,11 @@ Rectangle {
     id: root
 
     property string value: "all"
+    property bool compact: false
     signal selected(string category)
 
-    implicitHeight: 40
-    implicitWidth: row.implicitWidth + 8
+    implicitHeight: compact ? 36 : 38
+    implicitWidth: row.implicitWidth + (compact ? 6 : 8)
     radius: 10
     color: ThemeManager.surfaceSubtleColor
     border.color: ThemeManager.borderColor
@@ -20,8 +21,8 @@ Rectangle {
     RowLayout {
         id: row
         anchors.fill: parent
-        anchors.margins: 4
-        spacing: 4
+        anchors.margins: root.compact ? 3 : 4
+        spacing: root.compact ? 2 : 4
 
         Repeater {
             model: [
@@ -39,7 +40,9 @@ Rectangle {
                 padding: 0
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                implicitWidth: Math.max(52, catSegLbl.implicitWidth + 20)
+                implicitWidth: root.compact
+                               ? (catSegLbl.implicitWidth + 14)
+                               : Math.max(48, catSegLbl.implicitWidth + 20)
                 onClicked: root.selected(modelData.id)
 
                 background: Rectangle {
@@ -53,14 +56,15 @@ Rectangle {
                     }
                 }
 
-                contentItem: Label {
-                    id: catSegLbl
-                    text: catSegBtn.modelData.label
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                    color: catSegBtn.isSelected ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                contentItem: Item {
+                    Label {
+                        id: catSegLbl
+                        anchors.centerIn: parent
+                        text: catSegBtn.modelData.label
+                        font.pixelSize: root.compact ? 12 : 13
+                        font.weight: Font.DemiBold
+                        color: catSegBtn.isSelected ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                    }
                 }
             }
         }

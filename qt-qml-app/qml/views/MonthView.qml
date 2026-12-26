@@ -119,90 +119,97 @@ ColumnLayout {
             }
         }
 
-        // Category filter + Daily / Weeks only segmented controls (direct siblings in Flow to avoid binding loops)
-        CategoryFilterBar {
-            width: Math.min(implicitWidth, root.width)
-            value: BudgetController.categoryFilter
-            onSelected: function(cat) {
-                root.expandedDay = ""
-                root.expandedWeek = -1
-                BudgetController.categoryFilter = cat
+        // Both selectors on one single row (compact padding on small screens)
+        RowLayout {
+            id: selectorsRow
+            width: root.width < 760 ? root.width : implicitWidth
+            spacing: root.isSmallScreen ? 6 : 10
+
+            CategoryFilterBar {
+                compact: root.isSmallScreen
+                Layout.fillWidth: root.isSmallScreen
+                value: BudgetController.categoryFilter
+                onSelected: function(cat) {
+                    root.expandedDay = ""
+                    root.expandedWeek = -1
+                    BudgetController.categoryFilter = cat
+                }
             }
-        }
 
-        // Web-style Segmented Toggle: Daily / Weeks only (solid accent active tab)
-        Rectangle {
-            implicitHeight: 38
-            implicitWidth: modeRow.implicitWidth + 8
-            radius: 10
-            color: ThemeManager.surfaceSubtleColor
-            border.color: ThemeManager.borderColor
-            border.width: 1
+            // Web-style Segmented Toggle: Daily / Weeks (solid accent active tab)
+            Rectangle {
+                implicitHeight: root.isSmallScreen ? 36 : 38
+                implicitWidth: modeRow.implicitWidth + (root.isSmallScreen ? 6 : 8)
+                radius: 10
+                color: ThemeManager.surfaceSubtleColor
+                border.color: ThemeManager.borderColor
+                border.width: 1
 
-            RowLayout {
-                id: modeRow
-                anchors.fill: parent
-                anchors.margins: 4
-                spacing: 4
+                RowLayout {
+                    id: modeRow
+                    anchors.fill: parent
+                    anchors.margins: root.isSmallScreen ? 3 : 4
+                    spacing: root.isSmallScreen ? 2 : 4
 
-                AbstractButton {
-                    id: dailyModeBtn
-                    readonly property bool isSel: !BudgetController.monthShowWeeksOnly
-                    padding: 0
-                    Layout.fillHeight: true
-                    implicitWidth: dailyModeLbl.implicitWidth + 22
-                    onClicked: {
-                        root.expandedDay = ""
-                        root.expandedWeek = -1
-                        BudgetController.monthShowWeeksOnly = false
-                    }
+                    AbstractButton {
+                        id: dailyModeBtn
+                        readonly property bool isSel: !BudgetController.monthShowWeeksOnly
+                        padding: 0
+                        Layout.fillHeight: true
+                        implicitWidth: dailyModeLbl.implicitWidth + (root.isSmallScreen ? 16 : 22)
+                        onClicked: {
+                            root.expandedDay = ""
+                            root.expandedWeek = -1
+                            BudgetController.monthShowWeeksOnly = false
+                        }
 
-                    background: Rectangle {
-                        radius: 7
-                        color: dailyModeBtn.isSel
-                               ? ThemeManager.accentColor
-                               : (dailyModeBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent")
-                    }
+                        background: Rectangle {
+                            radius: 7
+                            color: dailyModeBtn.isSel
+                                   ? ThemeManager.accentColor
+                                   : (dailyModeBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent")
+                        }
 
-                    contentItem: Item {
-                        Label {
-                            id: dailyModeLbl
-                            anchors.centerIn: parent
-                            text: "Daily"
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                            color: dailyModeBtn.isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                        contentItem: Item {
+                            Label {
+                                id: dailyModeLbl
+                                anchors.centerIn: parent
+                                text: "Daily"
+                                font.pixelSize: root.isSmallScreen ? 12 : 13
+                                font.weight: Font.DemiBold
+                                color: dailyModeBtn.isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                            }
                         }
                     }
-                }
 
-                AbstractButton {
-                    id: weeksModeBtn
-                    readonly property bool isSel: BudgetController.monthShowWeeksOnly
-                    padding: 0
-                    Layout.fillHeight: true
-                    implicitWidth: weeksModeLbl.implicitWidth + 22
-                    onClicked: {
-                        root.expandedDay = ""
-                        root.expandedWeek = -1
-                        BudgetController.monthShowWeeksOnly = true
-                    }
+                    AbstractButton {
+                        id: weeksModeBtn
+                        readonly property bool isSel: BudgetController.monthShowWeeksOnly
+                        padding: 0
+                        Layout.fillHeight: true
+                        implicitWidth: weeksModeLbl.implicitWidth + (root.isSmallScreen ? 16 : 22)
+                        onClicked: {
+                            root.expandedDay = ""
+                            root.expandedWeek = -1
+                            BudgetController.monthShowWeeksOnly = true
+                        }
 
-                    background: Rectangle {
-                        radius: 7
-                        color: weeksModeBtn.isSel
-                               ? ThemeManager.accentColor
-                               : (weeksModeBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent")
-                    }
+                        background: Rectangle {
+                            radius: 7
+                            color: weeksModeBtn.isSel
+                                   ? ThemeManager.accentColor
+                                   : (weeksModeBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent")
+                        }
 
-                    contentItem: Item {
-                        Label {
-                            id: weeksModeLbl
-                            anchors.centerIn: parent
-                            text: "Weeks only"
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                            color: weeksModeBtn.isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                        contentItem: Item {
+                            Label {
+                                id: weeksModeLbl
+                                anchors.centerIn: parent
+                                text: "Weeks"
+                                font.pixelSize: root.isSmallScreen ? 12 : 13
+                                font.weight: Font.DemiBold
+                                color: weeksModeBtn.isSel ? ThemeManager.onAccentColor : ThemeManager.textSecondaryColor
+                            }
                         }
                     }
                 }

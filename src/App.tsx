@@ -19,6 +19,7 @@ import { toDateKey, type CategoryFilter } from './utils/expenses';
 export default function App() {
   const {
     state,
+    hasDemoData,
     completeInitialSetup,
     updateLimits,
     setCurrency,
@@ -26,6 +27,7 @@ export default function App() {
     setAccentId,
     addExpense,
     deleteExpense,
+    clearDemoData,
     clearAllExpenses,
     restoreSampleData,
   } = useExpenses();
@@ -48,6 +50,8 @@ export default function App() {
         onToggleDarkMode={theme.toggleDarkMode}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenAddExpense={() => setAddModalOpen(true)}
+        hasDemoData={hasDemoData}
+        onClearDemoData={clearDemoData}
       />
 
       <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">

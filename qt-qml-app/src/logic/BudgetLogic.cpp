@@ -126,6 +126,30 @@ QVector<Expense> filterExpensesByCategory(const QVector<Expense> &expenses, cons
     return result;
 }
 
+bool isDemoExpense(const Expense &expense) {
+    return expense.id.startsWith(QLatin1String("seed-"));
+}
+
+bool hasDemoExpenses(const QVector<Expense> &expenses) {
+    for (const Expense &exp : expenses) {
+        if (isDemoExpense(exp)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+QVector<Expense> removeDemoExpenses(const QVector<Expense> &expenses) {
+    QVector<Expense> result;
+    result.reserve(expenses.size());
+    for (const Expense &exp : expenses) {
+        if (!isDemoExpense(exp)) {
+            result.append(exp);
+        }
+    }
+    return result;
+}
+
 QStringList getWeekDates(const QString &anchorDateKey, int weekOffset) {
     const QDate anchor = parseDateKey(anchorDateKey);
     // QDate::dayOfWeek(): 1=Monday .. 7=Sunday

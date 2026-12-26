@@ -22,7 +22,7 @@ export function CategoryFilterBar({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex items-center gap-1 rounded-xl border p-1"
+      className="inline-flex items-center gap-0.5 rounded-xl border p-0.5 sm:gap-1 sm:p-1"
       style={{
         backgroundColor: 'var(--fl-surface-subtle)',
         borderColor: 'var(--fl-border)',
@@ -36,7 +36,7 @@ export function CategoryFilterBar({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(opt.id)}
-            className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:text-sm"
+            className="min-h-[34px] rounded-lg px-2 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 sm:text-sm"
             style={{
               backgroundColor: isActive ? 'var(--fl-accent)' : 'transparent',
               color: isActive ? 'var(--fl-on-accent)' : 'var(--fl-text-secondary)',

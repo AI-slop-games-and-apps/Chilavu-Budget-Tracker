@@ -14,8 +14,10 @@ import {
   getExpenseSuggestions,
   getMonthDateKeys,
   getWeekDates,
+  hasDemoExpenses,
   inferCategoryFromName,
   parseKeypadAmount,
+  removeDemoExpenses,
   type Expense,
 } from './expenses';
 
@@ -172,4 +174,17 @@ test('buildAnalysisSeries computes total >= every category for both week and mon
   for (const pt of monthSeries.points) {
     assert.ok(pt.total >= pt.food && pt.total >= pt.travel && pt.total >= pt.others);
   }
+});
+
+test('hasDemoExpenses and removeDemoExpenses clear only seeded demo entries', () => {
+  const mixed: Expense[] = [
+    { id: 'seed-1', name: 'Coffee', category: 'food', amount: 22, date: '2026-12-26', createdAt: 10 },
+    { id: 'exp-123', name: 'Dinner', category: 'food', amount: 65, date: '2026-12-26', createdAt: 20 },
+    { id: 'seed-2', name: 'Taxi', category: 'travel', amount: 40, date: '2026-12-25', createdAt: 30 },
+  ];
+  assert.equal(hasDemoExpenses(mixed), true);
+  const cleaned = removeDemoExpenses(mixed);
+  assert.equal(cleaned.length, 1);
+  assert.equal(cleaned[0].id, 'exp-123');
+  assert.equal(hasDemoExpenses(cleaned), false);
 });

@@ -677,3 +677,15 @@ export function getMonthDateKeys(year: number, monthIndex: number): string[] {
 export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
+
+export function isDemoExpense(expense: Expense): boolean {
+  return expense.id.startsWith('seed-');
+}
+
+export function hasDemoExpenses(expenses: Expense[]): boolean {
+  return expenses.some(isDemoExpense);
+}
+
+export function removeDemoExpenses(expenses: Expense[]): Expense[] {
+  return expenses.filter((expense) => !isDemoExpense(expense));
+}

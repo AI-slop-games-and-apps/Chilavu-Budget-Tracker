@@ -17,7 +17,6 @@ import {
   type ExpenseCategory,
   type SpendingLimits,
 } from '../utils/expenses';
-import { CategoryFilterBar } from './CategoryFilterBar';
 import { WeeklyBarChart } from './WeeklyBarChart';
 
 interface OverviewViewProps {
@@ -136,16 +135,16 @@ export function OverviewView({
 
   return (
     <div className="space-y-6">
-      {/* Page header & Category Filter */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1
-            className="text-2xl font-bold tracking-tight sm:text-3xl"
-            style={{ color: 'var(--fl-text-primary)' }}
-          >
-            Spending Overview
-          </h1>
-          <p className="mt-0.5 text-sm" style={{ color: 'var(--fl-text-secondary)' }}>
+      {/* Page header (category filtering remains available via the interactive breakdown chips below) */}
+      <div>
+        <h1
+          className="text-2xl font-bold tracking-tight sm:text-3xl"
+          style={{ color: 'var(--fl-text-primary)' }}
+        >
+          Spending Overview
+        </h1>
+        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm" style={{ color: 'var(--fl-text-secondary)' }}>
+          <span>
             {formatMonthHeading(currentYear, currentMonth)}
             {categoryFilter !== 'all' && (
               <>
@@ -153,10 +152,18 @@ export function OverviewView({
                 <span>Filtered by {CATEGORY_META[categoryFilter].label}</span>
               </>
             )}
-          </p>
+          </span>
+          {categoryFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => onChangeCategoryFilter('all')}
+              className="rounded-md px-1.5 py-0.5 text-xs font-semibold transition-colors hover:bg-[var(--fl-surface-muted)]"
+              style={{ color: 'var(--fl-accent)' }}
+            >
+              Clear
+            </button>
+          )}
         </div>
-
-        <CategoryFilterBar value={categoryFilter} onChange={onChangeCategoryFilter} />
       </div>
 
       {/* 1. Monthly Overview Card */}
@@ -177,15 +184,15 @@ export function OverviewView({
             >
               Monthly Spending Total
             </p>
-            <div className="mt-1 flex flex-wrap items-baseline gap-3">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span
-                className="font-mono-num text-3xl font-bold tracking-tight sm:text-4xl"
+                className="font-mono-num text-2xl font-bold tracking-tight whitespace-nowrap sm:text-4xl"
                 style={{ color: 'var(--fl-text-primary)' }}
                 data-testid="monthly-total-value"
               >
                 {formatCurrency(monthlyTotal, currency)}
               </span>
-              <span className="font-mono-num text-sm" style={{ color: 'var(--fl-text-muted)' }}>
+              <span className="font-mono-num text-xs whitespace-nowrap sm:text-sm" style={{ color: 'var(--fl-text-muted)' }}>
                 / {formatCurrency(limits.monthly, currency)} limit
               </span>
             </div>

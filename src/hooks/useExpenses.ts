@@ -6,6 +6,8 @@ import {
   type PersistedAppState,
 } from '../services/storageService';
 import {
+  hasDemoExpenses,
+  removeDemoExpenses,
   roundMoney,
   toDateKey,
   type CurrencyCode,
@@ -102,6 +104,13 @@ export function useExpenses() {
     }));
   }, []);
 
+  const clearDemoData = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      expenses: removeDemoExpenses(prev.expenses),
+    }));
+  }, []);
+
   const clearAllExpenses = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -117,8 +126,11 @@ export function useExpenses() {
     }));
   }, []);
 
+  const hasDemoData = hasDemoExpenses(state.expenses);
+
   return {
     state,
+    hasDemoData,
     completeInitialSetup,
     updateLimits,
     setCurrency,
@@ -126,6 +138,7 @@ export function useExpenses() {
     setAccentId,
     addExpense,
     deleteExpense,
+    clearDemoData,
     clearAllExpenses,
     restoreSampleData,
   };

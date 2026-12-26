@@ -122,6 +122,9 @@ QString formatCurrency(double amount, const QString &currency, bool compact = fa
 QString categoryLabel(const QString &category);
 
 QVector<Expense> filterExpensesByCategory(const QVector<Expense> &expenses, const QString &category);
+bool isDemoExpense(const Expense &expense);
+bool hasDemoExpenses(const QVector<Expense> &expenses);
+QVector<Expense> removeDemoExpenses(const QVector<Expense> &expenses);
 QStringList getWeekDates(const QString &anchorDateKey, int weekOffset = 0);
 QStringList getMonthDateKeys(int year, int month);
 

@@ -1,4 +1,4 @@
-import { Moon, Plus, Settings, Sun } from 'lucide-react';
+import { Moon, Plus, Settings, Sun, X } from 'lucide-react';
 
 export type ActiveTab = 'overview' | 'month' | 'analysis';
 
@@ -9,6 +9,8 @@ interface TopBarProps {
   onToggleDarkMode: () => void;
   onOpenSettings: () => void;
   onOpenAddExpense: () => void;
+  hasDemoData: boolean;
+  onClearDemoData: () => void;
 }
 
 export function TopBar({
@@ -18,6 +20,8 @@ export function TopBar({
   onToggleDarkMode,
   onOpenSettings,
   onOpenAddExpense,
+  hasDemoData,
+  onClearDemoData,
 }: TopBarProps) {
   return (
     <header
@@ -32,7 +36,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => onChangeTab('overview')}
-          className="font-display flex items-center gap-2 text-[15px] font-bold tracking-tight whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-lg"
+          className="font-display flex min-w-0 items-center gap-2 text-[15px] font-bold tracking-tight whitespace-nowrap sm:gap-2.5 sm:text-lg"
           style={{ color: 'var(--fl-text-primary)' }}
         >
           <span
@@ -46,7 +50,7 @@ export function TopBar({
               <rect x="17" y="5" width="4" height="16" rx="1.2" fill="currentColor" fillOpacity="0.85" />
             </svg>
           </span>
-          Chilavu Budget Tracker
+          <span className="truncate">Chilavu Budget Tracker</span>
         </button>
 
         {/* Zone 2: Primary navigation links (desktop) */}
@@ -83,14 +87,32 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Controls + Primary Add Expense (+) button */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Zone 3: Demo clear button + Controls + Primary Add Expense (+) button */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {hasDemoData && (
+            <button
+              type="button"
+              onClick={onClearDemoData}
+              aria-label="Remove demo data"
+              title="Click to remove demo data"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-opacity hover:opacity-85 active:scale-[0.98] sm:h-10 sm:px-3"
+              style={{
+                backgroundColor: 'var(--fl-accent-tonal)',
+                borderColor: 'var(--fl-accent-border)',
+                color: 'var(--fl-accent)',
+              }}
+            >
+              <span>Demo</span>
+              <X className="h-3.5 w-3.5 stroke-[2.25]" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onToggleDarkMode}
             aria-label={effectiveDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={effectiveDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-[var(--fl-surface-muted)]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl transition-colors hover:bg-[var(--fl-surface-muted)] sm:h-10 sm:w-10"
             style={{ color: 'var(--fl-text-secondary)' }}
           >
             {effectiveDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}

@@ -25,6 +25,7 @@ class BudgetController : public QObject {
     Q_PROPERTY(double weeklyLimit READ weeklyLimit NOTIFY stateChanged)
     Q_PROPERTY(double monthlyLimit READ monthlyLimit NOTIFY stateChanged)
     Q_PROPERTY(int totalExpenseCount READ totalExpenseCount NOTIFY stateChanged)
+    Q_PROPERTY(bool hasDemoData READ hasDemoData NOTIFY stateChanged)
 
     // Active navigation & filters
     Q_PROPERTY(QString categoryFilter READ categoryFilter WRITE setCategoryFilter NOTIFY stateChanged)
@@ -104,6 +105,7 @@ public:
     double weeklyLimit() const { return m_state.limits.weekly; }
     double monthlyLimit() const { return m_state.limits.monthly; }
     int totalExpenseCount() const { return static_cast<int>(m_state.expenses.size()); }
+    bool hasDemoData() const { return BudgetLogic::hasDemoExpenses(m_state.expenses); }
 
     QString categoryFilter() const { return m_categoryFilter; }
     QString todayDateKey() const { return m_todayDateKey; }
@@ -176,6 +178,7 @@ public:
     Q_INVOKABLE bool updateLimits(double daily, double weekly, double monthly);
     Q_INVOKABLE bool addExpense(const QString &name, const QString &category, double amount, const QString &dateKey);
     Q_INVOKABLE void deleteExpense(const QString &id);
+    Q_INVOKABLE void clearDemoData();
     Q_INVOKABLE void resetAllExpenses();
     Q_INVOKABLE void restoreSampleData();
     Q_INVOKABLE QString exportCsv();

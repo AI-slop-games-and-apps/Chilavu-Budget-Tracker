@@ -132,14 +132,14 @@ export function MonthView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2 sm:justify-start sm:gap-2.5">
           <CategoryFilterBar value={categoryFilter} onChange={onChangeCategoryFilter} />
 
-          {/* Daily vs Weeks Only Segmented Control */}
+          {/* Daily vs Weeks Segmented Control */}
           <div
             role="group"
             aria-label="Month table grouping"
-            className="inline-flex items-center gap-1 rounded-xl border p-1"
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-xl border p-0.5 sm:gap-1 sm:p-1"
             style={{
               backgroundColor: 'var(--fl-surface-subtle)',
               borderColor: 'var(--fl-border)',
@@ -152,7 +152,7 @@ export function MonthView({
                 setGrouping('daily');
                 setExpandedKey(null);
               }}
-              className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:text-sm"
+              className="min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 sm:text-sm"
               style={{
                 backgroundColor: grouping === 'daily' ? 'var(--fl-accent)' : 'transparent',
                 color: grouping === 'daily' ? 'var(--fl-on-accent)' : 'var(--fl-text-secondary)',
@@ -167,13 +167,13 @@ export function MonthView({
                 setGrouping('weeks');
                 setExpandedKey(null);
               }}
-              className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:text-sm"
+              className="min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[36px] sm:px-3 sm:py-1.5 sm:text-sm"
               style={{
                 backgroundColor: grouping === 'weeks' ? 'var(--fl-accent)' : 'transparent',
                 color: grouping === 'weeks' ? 'var(--fl-on-accent)' : 'var(--fl-text-secondary)',
               }}
             >
-              Weeks only
+              Weeks
             </button>
           </div>
         </div>
@@ -193,7 +193,7 @@ export function MonthView({
             Month Total
           </p>
           <p
-            className="font-mono-num mt-1.5 text-xl font-bold sm:text-2xl"
+            className="font-mono-num mt-1.5 text-lg font-bold whitespace-nowrap sm:text-2xl"
             style={{ color: monthlyOver ? 'var(--fl-danger)' : 'var(--fl-text-primary)' }}
           >
             {formatCurrency(stats.totalSpent, currency)}
@@ -208,7 +208,7 @@ export function MonthView({
             {grouping === 'weeks' ? 'Average / Week' : 'Daily Average'}
           </p>
           <p
-            className="font-mono-num mt-1.5 text-xl font-bold sm:text-2xl"
+            className="font-mono-num mt-1.5 text-lg font-bold whitespace-nowrap sm:text-2xl"
             style={{ color: 'var(--fl-text-primary)' }}
           >
             {grouping === 'weeks'
@@ -230,7 +230,7 @@ export function MonthView({
             {grouping === 'weeks' ? 'Weeks Over Limit' : 'Days Over Limit'}
           </p>
           <p
-            className="font-mono-num mt-1.5 text-xl font-bold sm:text-2xl"
+            className="font-mono-num mt-1.5 text-lg font-bold whitespace-nowrap sm:text-2xl"
             style={{
               color:
                 (grouping === 'weeks' ? stats.weeksOverLimit : stats.daysOverLimit) > 0
@@ -250,7 +250,7 @@ export function MonthView({
             {grouping === 'weeks' ? 'Highest Week' : 'Highest Day'}
           </p>
           <p
-            className="font-mono-num mt-1.5 text-xl font-bold sm:text-2xl"
+            className="font-mono-num mt-1.5 text-lg font-bold whitespace-nowrap sm:text-2xl"
             style={{ color: 'var(--fl-text-primary)' }}
           >
             {grouping === 'weeks'

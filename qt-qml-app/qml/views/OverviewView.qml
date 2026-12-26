@@ -10,33 +10,58 @@ ColumnLayout {
 
     spacing: 18
 
-    // Page heading + Category Filter
-    Flow {
+    // Page heading (category filtering remains available via the interactive breakdown chips below)
+    ColumnLayout {
         Layout.fillWidth: true
-        spacing: 12
+        spacing: 2
 
-        ColumnLayout {
-            width: Math.max(200, root.width - 320)
-            spacing: 2
+        Label {
+            text: "Spending Overview"
+            color: ThemeManager.textPrimaryColor
+            font.pixelSize: 22
+            font.weight: Font.Bold
+            font.letterSpacing: -0.3
+        }
+
+        RowLayout {
+            spacing: 8
 
             Label {
-                text: "Spending Overview"
-                color: ThemeManager.textPrimaryColor
-                font.pixelSize: 22
-                font.weight: Font.Bold
-                font.letterSpacing: -0.3
-            }
-
-            Label {
-                text: BudgetController.currentMonthHeading
+                text: {
+                    var suffix = ""
+                    if (BudgetController.categoryFilter === "food") suffix = " · Filtered by Food"
+                    else if (BudgetController.categoryFilter === "travel") suffix = " · Filtered by Travel"
+                    else if (BudgetController.categoryFilter === "others") suffix = " · Filtered by Others"
+                    return BudgetController.currentMonthHeading + suffix
+                }
                 color: ThemeManager.textSecondaryColor
                 font.pixelSize: 13
             }
-        }
 
-        CategoryFilterBar {
-            value: BudgetController.categoryFilter
-            onSelected: function(cat) { BudgetController.categoryFilter = cat }
+            AbstractButton {
+                id: clearFilterBtn
+                visible: BudgetController.categoryFilter !== "all"
+                padding: 0
+                implicitHeight: 22
+                implicitWidth: clearFilterLbl.implicitWidth + 10
+                onClicked: BudgetController.categoryFilter = "all"
+
+                background: Rectangle {
+                    radius: 6
+                    color: clearFilterBtn.hovered ? ThemeManager.surfaceMutedColor : "transparent"
+                }
+
+                contentItem: Item {
+                    Label {
+                        id: clearFilterLbl
+                        anchors.centerIn: parent
+                        text: "Clear"
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                        color: ThemeManager.accentColor
+                    }
+                }
+            }
         }
     }
 
@@ -77,23 +102,36 @@ ColumnLayout {
                         font.weight: Font.Medium
                     }
 
-                    Flow {
+                    // Keep small limit label on the same baseline when there is enough width; wrap below otherwise
+                    Item {
+                        id: totalAmountRow
                         Layout.fillWidth: true
-                        spacing: 8
+                        readonly property bool fitsSameLine: (monthlyTotalLbl.implicitWidth + 8 + monthlyLimitLbl.implicitWidth) <= width
+                        implicitHeight: fitsSameLine
+                                        ? Math.max(monthlyTotalLbl.implicitHeight, monthlyLimitLbl.implicitHeight)
+                                        : (monthlyTotalLbl.implicitHeight + 2 + monthlyLimitLbl.implicitHeight)
 
                         Label {
+                            id: monthlyTotalLbl
+                            anchors.left: parent.left
+                            anchors.top: parent.top
                             text: BudgetController.formatMoney(BudgetController.currentMonthTotal)
                             color: ThemeManager.textPrimaryColor
-                            font.pixelSize: root.width < 460 ? 26 : 30
+                            font.pixelSize: root.width < 460 ? 24 : 30
                             font.family: "monospace"
                             font.weight: Font.Bold
                             font.letterSpacing: -0.4
                         }
 
                         Label {
+                            id: monthlyLimitLbl
+                            x: totalAmountRow.fitsSameLine ? (monthlyTotalLbl.implicitWidth + 8) : 0
+                            y: totalAmountRow.fitsSameLine
+                               ? (monthlyTotalLbl.y + monthlyTotalLbl.baselineOffset - baselineOffset)
+                               : (monthlyTotalLbl.implicitHeight + 2)
                             text: "/ " + BudgetController.formatMoney(BudgetController.monthlyLimit) + " limit"
                             color: ThemeManager.textMutedColor
-                            font.pixelSize: 13
+                            font.pixelSize: root.width < 460 ? 12 : 13
                             font.family: "monospace"
                             font.weight: Font.Medium
                         }

@@ -133,6 +133,19 @@ private slots:
         QVERIFY(xlsx.contains(QByteArrayLiteral("Cafe &quot;Roast&quot;")));
         QVERIFY(xlsx.contains(QByteArrayLiteral("Daily Limit")));
     }
+
+    void testDemoDataHelpers() {
+        const QVector<Expense> mixed = {
+            { QStringLiteral("seed-1"), QStringLiteral("Coffee"), QStringLiteral("food"), 22.0, QStringLiteral("2026-12-26"), 10 },
+            { QStringLiteral("exp-1"), QStringLiteral("Lunch"), QStringLiteral("food"), 55.0, QStringLiteral("2026-12-26"), 20 },
+            { QStringLiteral("seed-2"), QStringLiteral("Taxi"), QStringLiteral("travel"), 40.0, QStringLiteral("2026-12-25"), 30 },
+        };
+        QVERIFY(BudgetLogic::hasDemoExpenses(mixed));
+        const QVector<Expense> cleaned = BudgetLogic::removeDemoExpenses(mixed);
+        QCOMPARE(cleaned.size(), 1);
+        QCOMPARE(cleaned.first().id, QStringLiteral("exp-1"));
+        QVERIFY(!BudgetLogic::hasDemoExpenses(cleaned));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestBudgetLogic)
